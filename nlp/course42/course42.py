@@ -1,5 +1,10 @@
 import torch
 
+"""
+用 PyTorch 创建 NLP 三维张量
+
+"""
+
 # 创建标量
 a = torch.tensor(5)
 
