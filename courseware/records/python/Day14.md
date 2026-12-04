@@ -1,7 +1,7 @@
 # Day 14 · 错误语义落地、异常继承与运算符优先级
 
 > **学习日** 2026-10-27（10:38 - 11:35，5 轮对话）
-> **对应代码** [`dailypractice/Day14/`](../../../dailypractice/Day14/)（`history.py` / `test_history.py`）
+> **对应代码** [`python/Day14/`](../../../python/Day14/)（`history.py` / `test_history.py`）
 > **原始对话** `courseware/_raw/markdown/03_Python每日练习出题.md`（对话里称「Day 14」）
 
 > `history.py` 第四遍，也是 A 线基础阶段的收尾。

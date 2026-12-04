@@ -5,7 +5,7 @@ time: 25 分钟
 uses: [import, random.randint, f-string, 变量放在循环外]
 record:
   - text: 当时的代码 Day2.py
-    link: https://github.com/syjlpineapple/ai-learning/blob/main/dailypractice/Day2.py
+    link: https://github.com/syjlpineapple/ai-learning/blob/main/python/Day2.py
 ---
 
 # Day 3：让程序自己出题

@@ -182,11 +182,10 @@
 /* 挂在某一天下面的加练：比天的那一行缩进一点、字小一点 */
 .VPSidebar .VPSidebarItem.level-2 .pe-t { font-size: 13px; }
 .VPSidebar .VPSidebarItem.level-2 .pe-n { color: var(--pe-hint); }
-.VPSidebar a.pe-done .pe-n {
-  font-size: 0;
-}
-.VPSidebar a.pe-done .pe-n::after {
+/* 学完的：编号照常显示，标题后面加一个 ✓，编号顺序不会被打乱 */
+.VPSidebar a.pe-done .pe-t::after {
   content: "✓";
+  margin-left: 6px;
   font-family: var(--vp-font-family-base);
   font-size: 13px;
   font-weight: 700;

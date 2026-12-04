@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 340" width="800" height="340" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+  <defs>
+    <marker id="a-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6feb"/></marker>
+    <marker id="a-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9730d"/></marker>
+  </defs>
+  <rect x="1" y="1" width="798" height="338" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+
+  <!-- 表头 -->
+  <g text-anchor="middle" fill="#24292f">
+    <text x="95" y="40" font-size="16" font-weight="bold">输入层</text>
+    <text x="95" y="62" font-size="13" fill="#57606a">2 个数</text>
+    <text x="385" y="40" font-size="16" font-weight="bold">隐藏层</text>
+    <text x="385" y="62" font-size="13" fill="#57606a">2 个神经元，后面接 ReLU</text>
+    <text x="650" y="40" font-size="16" font-weight="bold">输出层</text>
+    <text x="650" y="62" font-size="13" fill="#57606a">1 个神经元</text>
+  </g>
+
+  <!-- 输入 -->
+  <rect x="40" y="105" width="110" height="40" rx="8" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="95" y="130" text-anchor="middle" font-size="15" fill="#24292f">好吃 x₁</text>
+  <rect x="40" y="225" width="110" height="40" rx="8" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="95" y="250" text-anchor="middle" font-size="15" fill="#24292f">太慢 x₂</text>
+
+  <!-- 输入到隐藏层：进神经元 1 的是蓝色，进神经元 2 的是橙色 -->
+  <line x1="150" y1="125" x2="292" y2="125" stroke="#2f6feb" stroke-width="2" marker-end="url(#a-blue)"/>
+  <line x1="150" y1="245" x2="293" y2="137" stroke="#2f6feb" stroke-width="2" marker-end="url(#a-blue)"/>
+  <line x1="150" y1="125" x2="293" y2="233" stroke="#d9730d" stroke-width="2" marker-end="url(#a-orange)"/>
+  <line x1="150" y1="245" x2="292" y2="245" stroke="#d9730d" stroke-width="2" marker-end="url(#a-orange)"/>
+  <g font-size="14" font-weight="bold" stroke="#ffffff" stroke-width="4" paint-order="stroke">
+    <text x="215" y="117" fill="#2f6feb">× 2</text>
+    <text x="158" y="166" fill="#d9730d">× 1</text>
+    <text x="158" y="214" fill="#2f6feb">× (-3)</text>
+    <text x="215" y="264" fill="#d9730d">× 1</text>
+  </g>
+
+  <!-- 隐藏层神经元 -->
+  <circle cx="330" cy="125" r="36" fill="#ddf4ff" stroke="#2f6feb" stroke-width="2"/>
+  <text x="330" y="121" text-anchor="middle" font-size="13" fill="#24292f">神经元 1</text>
+  <text x="330" y="139" text-anchor="middle" font-size="11" fill="#57606a">偏置 0.5</text>
+  <circle cx="330" cy="245" r="36" fill="#fff1e5" stroke="#d9730d" stroke-width="2"/>
+  <text x="330" y="241" text-anchor="middle" font-size="13" fill="#24292f">神经元 2</text>
+  <text x="330" y="259" text-anchor="middle" font-size="11" fill="#57606a">偏置 0</text>
+
+  <!-- ReLU -->
+  <line x1="366" y1="125" x2="392" y2="125" stroke="#57606a" stroke-width="2" marker-end="url(#a-gray)"/>
+  <rect x="394" y="110" width="58" height="30" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="423" y="130" text-anchor="middle" font-size="13" fill="#24292f">ReLU</text>
+  <line x1="452" y1="125" x2="476" y2="125" stroke="#57606a" stroke-width="2" marker-end="url(#a-gray)"/>
+  <text x="480" y="131" font-size="16" fill="#24292f">h₁</text>
+
+  <line x1="366" y1="245" x2="392" y2="245" stroke="#57606a" stroke-width="2" marker-end="url(#a-gray)"/>
+  <rect x="394" y="230" width="58" height="30" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="423" y="250" text-anchor="middle" font-size="13" fill="#24292f">ReLU</text>
+  <line x1="452" y1="245" x2="476" y2="245" stroke="#57606a" stroke-width="2" marker-end="url(#a-gray)"/>
+  <text x="480" y="251" font-size="16" fill="#24292f">h₂</text>
+
+  <!-- 隐藏层到输出层 -->
+  <line x1="502" y1="128" x2="611" y2="174" stroke="#1a7f37" stroke-width="2" marker-end="url(#a-gray)"/>
+  <line x1="502" y1="242" x2="611" y2="196" stroke="#1a7f37" stroke-width="2" marker-end="url(#a-gray)"/>
+  <g font-size="14" font-weight="bold" fill="#1a7f37">
+    <text x="540" y="138">× 1</text>
+    <text x="540" y="244">× (-1)</text>
+  </g>
+
+  <!-- 输出层神经元 -->
+  <circle cx="650" cy="185" r="38" fill="#dafbe1" stroke="#1a7f37" stroke-width="2"/>
+  <text x="650" y="181" text-anchor="middle" font-size="13" fill="#24292f">输出神经元</text>
+  <text x="650" y="199" text-anchor="middle" font-size="11" fill="#57606a">偏置 0.5</text>
+  <line x1="688" y1="185" x2="730" y2="185" stroke="#57606a" stroke-width="2" marker-end="url(#a-gray)"/>
+  <text x="738" y="191" font-size="18" fill="#24292f">ŷ</text>
+  <text x="738" y="212" font-size="12" fill="#57606a">分数</text>
+
+  <!-- 说明 -->
+  <text x="400" y="312" text-anchor="middle" font-size="13" fill="#57606a">每个输入都连到每个隐藏神经元，一共 4 条线；线上的数是权重，每条线各有各的</text>
+</svg>

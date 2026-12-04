@@ -1,7 +1,7 @@
 # Day 03 · 计数器与异常处理
 
 > **学习日** 2026-10-17（09:57 - 10:03，2 轮对话）
-> **对应代码** [`dailypractice/Day3.py`](../../../dailypractice/Day3.py)
+> **对应代码** [`python/Day3.py`](../../../python/Day3.py)
 > **原始对话** `courseware/_raw/markdown/01_Python每日练习出题.md`（对话里称「Day 4」）
 
 ## 本节掌握

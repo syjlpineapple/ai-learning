@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+  <defs>
+    <marker id="n-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect x="1" y="1" width="758" height="218" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+
+  <rect x="30" y="40" width="80" height="40" rx="8" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="70" y="66" text-anchor="middle" font-size="16" fill="#24292f">x₁</text>
+  <rect x="30" y="130" width="80" height="40" rx="8" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="70" y="156" text-anchor="middle" font-size="16" fill="#24292f">x₂</text>
+
+  <line x1="110" y1="60" x2="262" y2="96" stroke="#2f6feb" stroke-width="2" marker-end="url(#n-gray)"/>
+  <line x1="110" y1="150" x2="262" y2="114" stroke="#2f6feb" stroke-width="2" marker-end="url(#n-gray)"/>
+  <g font-size="14" font-weight="bold" fill="#2f6feb">
+    <text x="170" y="64">× w₁</text>
+    <text x="170" y="160">× w₂</text>
+  </g>
+
+  <circle cx="306" cy="105" r="44" fill="#ddf4ff" stroke="#2f6feb" stroke-width="2"/>
+  <text x="306" y="100" text-anchor="middle" font-size="14" fill="#24292f">加起来</text>
+  <text x="306" y="120" text-anchor="middle" font-size="13" fill="#57606a">再 + 偏置 b</text>
+
+  <line x1="350" y1="105" x2="402" y2="105" stroke="#57606a" stroke-width="2" marker-end="url(#n-gray)"/>
+  <text x="410" y="111" font-size="17" fill="#24292f">z</text>
+  <line x1="428" y1="105" x2="480" y2="105" stroke="#57606a" stroke-width="2" marker-end="url(#n-gray)"/>
+
+  <rect x="482" y="85" width="110" height="40" rx="8" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="537" y="110" text-anchor="middle" font-size="14" fill="#24292f">激活函数</text>
+
+  <line x1="592" y1="105" x2="650" y2="105" stroke="#57606a" stroke-width="2" marker-end="url(#n-gray)"/>
+  <text x="658" y="111" font-size="15" fill="#24292f">输出</text>
+
+  <text x="380" y="196" text-anchor="middle" font-size="13" fill="#57606a">第一步：每个输入乘上自己的权重，加起来，再加偏置，得到 z；第二步：z 送进激活函数</text>
+</svg>

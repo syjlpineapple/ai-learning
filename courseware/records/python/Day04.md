@@ -1,7 +1,7 @@
 # Day 04 · 函数、返回值与职责分离
 
 > **学习日** 2026-10-18（18:07 - 18:11，3 轮对话）
-> **对应代码** [`dailypractice/Day4.py`](../../../dailypractice/Day4.py)
+> **对应代码** [`python/Day4.py`](../../../python/Day4.py)
 > **原始对话** `courseware/_raw/markdown/01_Python每日练习出题.md`（对话里称「Day 5」）
 
 ## 本节掌握

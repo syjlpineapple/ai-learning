@@ -5,7 +5,7 @@ time: 40 分钟
 uses: [os.getenv, .env 与 load_dotenv, "Path(__file__).resolve()", override, .gitignore]
 record:
   - text: 当时的代码 Day18/
-    link: https://github.com/syjlpineapple/ai-learning/tree/main/dailypractice/Day18
+    link: https://github.com/syjlpineapple/ai-learning/tree/main/python/Day18
 ---
 
 # Day 18：环境变量与密钥

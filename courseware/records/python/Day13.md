@@ -1,7 +1,7 @@
 # Day 13 · 日志与返回值的语义
 
 > **学习日** 2026-10-26（15:46 - 15:59，4 轮对话）
-> **对应代码** [`dailypractice/Day13/`](../../../dailypractice/Day13/)（`history.py` / `test_history.py`）
+> **对应代码** [`python/Day13/`](../../../python/Day13/)（`history.py` / `test_history.py`）
 > **原始对话** `courseware/_raw/markdown/03_Python每日练习出题.md`（对话里称「Day 13」）
 
 > `history.py` 第三遍。Day11 读写与校验 → Day12 测试覆盖 → **Day13 日志** → Day14 分层校验与错误语义。
@@ -59,17 +59,17 @@ logger = logging.getLogger(__name__)
 
 这是模块级 logger 的标准写法，固定放在 import 之后。
 
-`__name__` 就是 Day10 学的那个变量——被导入时它是模块的完整路径，比如 `dailypractice.Day13.history`。所以日志会自动带上来源：
+`__name__` 就是 Day10 学的那个变量——被导入时它是模块的完整路径，比如 `python.Day13.history`。所以日志会自动带上来源：
 
 ```text
-INFO:dailypractice.Day13.history:开始读取历史记录
+INFO:python.Day13.history:开始读取历史记录
 ```
 
 好处是**日志能按模块分别控制**。logger 的名字是带层级的，用点分隔：
 
 ```python
-logging.getLogger("dailypractice").setLevel(logging.WARNING)   # 整个包只看警告
-logging.getLogger("dailypractice.Day13.history").setLevel(logging.DEBUG)  # 这个模块看全部
+logging.getLogger("python").setLevel(logging.WARNING)   # 整个包只看警告
+logging.getLogger("python.Day13.history").setLevel(logging.DEBUG)  # 这个模块看全部
 ```
 
 如果写死成 `getLogger("history")`，就失去了这种层级控制能力。
@@ -118,7 +118,7 @@ lastResort handler 级别: WARNING
 
 === 调用 basicConfig(level=logging.INFO) 之后 ===
 root logger 级别: INFO
-→ INFO:dailypractice.Day13.history:开始读取历史记录   ← INFO 这才出现
+→ INFO:python.Day13.history:开始读取历史记录   ← INFO 这才出现
 ```
 
 所以准确的说法是：

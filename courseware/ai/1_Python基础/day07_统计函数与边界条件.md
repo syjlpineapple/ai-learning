@@ -5,7 +5,7 @@ time: 45 分钟
 uses: [len / max / min / sum, 空列表, 守卫语句, f-string 保留小数, 函数名被覆盖]
 record:
   - text: 当时的代码 Day6.py
-    link: https://github.com/syjlpineapple/ai-learning/blob/main/dailypractice/Day6.py
+    link: https://github.com/syjlpineapple/ai-learning/blob/main/python/Day6.py
 ---
 
 # Day 7：游戏结束时给一份统计

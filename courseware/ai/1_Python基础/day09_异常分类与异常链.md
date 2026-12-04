@@ -5,7 +5,7 @@ time: 45 分钟
 uses: [raise, 异常层次, try 只包一行, from None, 测试异常]
 record:
   - text: 当时的代码 Day9.py
-    link: https://github.com/syjlpineapple/ai-learning/blob/main/dailypractice/Day9.py
+    link: https://github.com/syjlpineapple/ai-learning/blob/main/python/Day9.py
 ---
 
 # Day 9：让校验函数自己报错

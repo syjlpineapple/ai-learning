@@ -5,7 +5,7 @@ time: 45 分钟
 uses: [APP_ENV, 两段式加载, override=True, 环境变量都是字符串, 白名单校验]
 record:
   - text: 当时的代码 Day19/
-    link: https://github.com/syjlpineapple/ai-learning/tree/main/dailypractice/Day19
+    link: https://github.com/syjlpineapple/ai-learning/tree/main/python/Day19
 ---
 
 # Day 19：多环境配置
@@ -149,10 +149,10 @@ if not env_file_path.exists():
 最后那道题你答的是「选 test-key，会被覆盖」，对。代码改了好几版，第一版的运行结果最值得看：
 
 ```text
-D:\Lee\AICODE\sell-gen\backend\tests\dailypractice\Day19
+D:\Lee\AICODE\sell-gen\backend\tests\python\Day19
 None
 Traceback (most recent call last):
-  File "D:\Lee\AICODE\sell-gen\backend\tests\dailypractice\Day19\config.py", line 13, in <module>
+  File "D:\Lee\AICODE\sell-gen\backend\tests\python\Day19\config.py", line 13, in <module>
     raise ValueError("不支持的运行环境")
 ValueError: 不支持的运行环境
 ```

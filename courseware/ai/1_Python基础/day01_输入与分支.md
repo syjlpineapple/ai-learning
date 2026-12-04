@@ -5,7 +5,7 @@ time: 20 分钟
 uses: [input(), int() 类型转换, if / elif / else, 比较运算]
 record:
   - text: 当时的代码 Day1.py
-    link: https://github.com/syjlpineapple/ai-learning/blob/main/dailypractice/Day1.py
+    link: https://github.com/syjlpineapple/ai-learning/blob/main/python/Day1.py
 ---
 
 # Day 1：猜数字，从一次判断开始

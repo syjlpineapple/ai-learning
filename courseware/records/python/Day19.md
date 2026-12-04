@@ -1,7 +1,7 @@
 # Day 19 · 多环境配置与加载优先级
 
 > **学习日** 2026-11-04（14:04 - 16:45，6 版迭代）
-> **对应代码** [`dailypractice/Day19/`](../../../dailypractice/Day19/)（`config.py` 与三个 `.env.*` 文件）
+> **对应代码** [`python/Day19/`](../../../python/Day19/)（`config.py` 与三个 `.env.*` 文件）
 > **原始对话** `courseware/_raw/markdown/08_Python每日练习出题 (1).md`（对话里称「Day 19」）
 
 > Day18 单环境 → **Day19 多环境** → Day20 `APIClient` 类。

@@ -1,7 +1,7 @@
 # Day 16 · 请求参数、类型标注与异常分层
 
 > **学习日** 2026-10-29 出题 / 2026-11-03 交作业（7 轮追问）
-> **对应代码** [`dailypractice/Day16/day_16.py`](../../../dailypractice/Day16/day_16.py)
+> **对应代码** [`python/Day16/day_16.py`](../../../python/Day16/day_16.py)
 > **原始对话** `courseware/_raw/markdown/03_Python每日练习出题.md`（对话里称「Day 16」）
 
 > 这一节是 A 线异常处理的分水岭：从 `print` + `return None` 转向 `logger.exception()` + `raise`。

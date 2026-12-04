@@ -1,7 +1,7 @@
 # Day 05 · 列表与数据记录
 
 > **学习日** 2026-10-19（09:21 - 09:26，2 轮对话）
-> **对应代码** [`dailypractice/Day5.py`](../../../dailypractice/Day5.py)
+> **对应代码** [`python/Day5.py`](../../../python/Day5.py)
 > **原始对话** `courseware/_raw/markdown/01_Python每日练习出题.md`（对话里称「第 6 天」）
 
 ## 本节掌握

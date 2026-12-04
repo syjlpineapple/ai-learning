@@ -5,7 +5,7 @@ time: 45 分钟
 uses: [单元测试, MagicMock, return_value 与 side_effect, assert_called_once_with, conftest.py]
 record:
   - text: 当时的代码 Day21/
-    link: https://github.com/syjlpineapple/ai-learning/tree/main/dailypractice/Day21
+    link: https://github.com/syjlpineapple/ai-learning/tree/main/python/Day21
 ---
 
 # Day 21：单元测试与 Mock
@@ -206,9 +206,9 @@ AssertionError: Expected 'mock' to have been called once. Called 0 times.
 去掉括号以后，三个测试实测全部通过：
 
 ```text
-dailypractice/Day21/test_api_client.py::test_post_success PASSED         [ 33%]
-dailypractice/Day21/test_api_client.py::test_post_fail PASSED            [ 66%]
-dailypractice/Day21/test_api_client.py::test_call_close PASSED           [100%]
+python/Day21/test_api_client.py::test_post_success PASSED         [ 33%]
+python/Day21/test_api_client.py::test_post_fail PASSED            [ 66%]
+python/Day21/test_api_client.py::test_call_close PASSED           [100%]
 ============================== 3 passed in 0.26s ==============================
 ```
 

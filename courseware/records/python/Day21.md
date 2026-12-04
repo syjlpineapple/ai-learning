@@ -1,7 +1,7 @@
 # Day 21 · 单元测试与 Mock
 
 > **学习日** 2026-11-09（13:32 - 15:26，含一长段环境排查）
-> **对应代码** [`dailypractice/Day21/`](../../../dailypractice/Day21/)（`demo.py` / `test_api_client.py`）
+> **对应代码** [`python/Day21/`](../../../python/Day21/)（`demo.py` / `test_api_client.py`）
 > **原始对话** `courseware/_raw/markdown/10_Python每日练习出题 (2).md`（对话里称「Day 21」）
 
 > 这一节给 Day20 的 `APIClient` 写测试，是 A 线从「手写 assert」转向「真正的单元测试」的节点。
@@ -407,7 +407,7 @@ backend/
 ├── app/
 ├── tests/
 │   ├── conftest.py              ← 这个文件 import 了 fastapi
-│   └── dailypractice/
+│   └── python/
 │       └── Day21/
 │           └── test_api_client.py
 └── pyproject.toml
@@ -451,7 +451,7 @@ pytest  →  自动加载 conftest.py  →  import fastapi  →  环境里没有
 | A | `python -m pip install -e ".[dev]"` 装齐项目依赖 | 在现有项目里学习，用项目统一的依赖配置 |
 | B | 把练习挪到独立目录和独立虚拟环境 | 希望练习完全独立于主项目 |
 
-当时选了 A。**而这个仓库后来做的正是方案 B**——把 `dailypractice/` 和 `nlp/` 从 `sell-gen` 迁出成独立仓库。仓库 `README.md` 里写了迁出的理由：
+当时选了 A。**而这个仓库后来做的正是方案 B**——把 `python/` 和 `nlp/` 从 `sell-gen` 迁出成独立仓库。仓库 `README.md` 里写了迁出的理由：
 
 > 学习代码和产品代码共用一套工程配置会互相干扰：产品代码要 `mypy strict`，练习代码本来就该允许写得不漂亮，这两件事无法共存在同一份配置里。
 
@@ -459,7 +459,7 @@ pytest  →  自动加载 conftest.py  →  import fastapi  →  环境里没有
 
 ## 五、顺带发现的另一件事
 
-迁移时还修了这个文件的导入路径（仓库 `README.md` 的迁移记录）：原来写的是裸导入或 `tests.dailypractice.Day20.api_client`，迁出后包路径变了，改成了 `dailypractice.Day20.api_client`。
+迁移时还修了这个文件的导入路径（仓库 `README.md` 的迁移记录）：原来写的是裸导入或 `tests.python.Day20.api_client`，迁出后包路径变了，改成了 `python.Day20.api_client`。
 
 值得注意的是 **Day21 的测试导入的是 Day20 的 `APIClient`**，而不是自己复制一份。好处是不重复；代价是两节之间产生了耦合——改 Day20 的代码会让 Day21 的测试失败。当时题目本意是「把 Day20 的 APIClient 复制过来」，实际做法是直接导入。
 

@@ -5,7 +5,7 @@ time: 45 分钟
 uses: [模块与 import, __name__, 入口保护, python -m, pytest 收集测试]
 record:
   - text: 当时的代码 Day10/
-    link: https://github.com/syjlpineapple/ai-learning/tree/main/dailypractice/Day10
+    link: https://github.com/syjlpineapple/ai-learning/tree/main/python/Day10
 ---
 
 # Day 10：一个文件拆成三个
@@ -116,7 +116,7 @@ sys.path[0] = C:\Users\hubo\AppData\Local\Temp\pe_a3_proj
 
 记住：**从项目根目录，用 `python -m 包名.模块名` 运行。** 注意 `-m` 后面用点分隔，不带 `.py`，因为它是模块名，不是文件路径。
 
-这个仓库就是这么约定的，比如 `python -m dailypractice.Day10.test_game`。另外，仓库用 `pip install -e .` 把 `dailypractice` 注册成了已安装的包，所以在这个仓库里直接运行文件路径也能找到它；没有注册的项目，就会遇到上面的报错。
+这个仓库就是这么约定的，比如 `python -m python.Day10.test_game`。另外，仓库用 `pip install -e .` 把 `python` 注册成了已安装的包，所以在这个仓库里直接运行文件路径也能找到它；没有注册的项目，就会遇到上面的报错。
 
 ## 五、今天的作业
 
@@ -156,8 +156,8 @@ if __name__ == "__main__":
 
 **3.** 用 `python -m` 运行时，后面应该写哪个？
 
-- A. `dailypractice/Day10/test_game.py`
-- B. `dailypractice.Day10.test_game`
+- A. `python/Day10/test_game.py`
+- B. `python.Day10.test_game`
 
 <details>
 <summary>答案</summary>
@@ -238,7 +238,7 @@ collected 0 items
 正确的写法是把断言放进 `test_` 开头的函数，去掉入口保护：
 
 ```python
-from dailypractice.Day10.game_logic import check_num, parse_guess
+from python.Day10.game_logic import check_num, parse_guess
 
 
 def test_check_num() -> None:
@@ -269,4 +269,4 @@ guess/test_game.py::test_parse_guess PASSED                              [100%]
 
 这和 Day 8 那次「定义了测试函数却没调用」是同一个坑：文件在，测试却没在跑，而且不报错、不提醒。以后用 pytest，先看它报告收集到了几个测试，`collected 0 items` 就要警觉。
 
-最后说一下导入路径。你当时写的是 `from game_logic import ...`，在 `Day10` 目录里直接运行能找到，因为第四节说过，那时 Python 先在文件所在的目录找。整理进仓库时改成了 `from dailypractice.Day10.game_logic import ...`，这样从仓库根目录用 `python -m` 运行、或者用 pytest 跑，都能找到。
+最后说一下导入路径。你当时写的是 `from game_logic import ...`，在 `Day10` 目录里直接运行能找到，因为第四节说过，那时 Python 先在文件所在的目录找。整理进仓库时改成了 `from python.Day10.game_logic import ...`，这样从仓库根目录用 `python -m` 运行、或者用 pytest 跑，都能找到。

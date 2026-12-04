@@ -1,7 +1,7 @@
 # Day 10 · 模块拆分与程序入口
 
 > **学习日** 2026-10-22（14:04 - 15:07，4 轮对话）
-> **对应代码** [`dailypractice/Day10/`](../../../dailypractice/Day10/)（`game_logic.py` / `main.py` / `test_game.py` / `Demo.py`）
+> **对应代码** [`python/Day10/`](../../../python/Day10/)（`game_logic.py` / `main.py` / `test_game.py` / `Demo.py`）
 > **原始对话** `courseware/_raw/markdown/03_Python每日练习出题.md`（对话里称「第十天」）
 
 ## 本节掌握
@@ -28,7 +28,7 @@
 | **库**（library） | 泛称，指一组可复用的模块或包 |
 
 ```text
-dailypractice/              ← 包
+python/              ← 包
 ├── __init__.py             ← 标记这是一个包
 ├── Day1.py                 ← 模块
 └── Day10/                  ← 子包
@@ -129,7 +129,7 @@ Python 把已导入的模块存在 `sys.modules` 里，重复导入直接取缓�
 
 ```python
 # 绝对导入：从项目根开始写完整路径
-from dailypractice.Day10.game_logic import check_num
+from python.Day10.game_logic import check_num
 
 # 相对导入：相对当前模块的位置
 from .game_logic import check_num          # 同一个包里
@@ -160,8 +160,8 @@ from game_logic import check_num      # 没有包路径
 ## 6. `python -m` 的作用
 
 ```bash
-python dailypractice/Day10/main.py        # 直接运行文件
-python -m dailypractice.Day10.main        # 作为模块运行
+python python/Day10/main.py        # 直接运行文件
+python -m python.Day10.main        # 作为模块运行
 ```
 
 关键区别：
@@ -171,12 +171,12 @@ python -m dailypractice.Day10.main        # 作为模块运行
 | `sys.path[0]` | **脚本所在目录** | **当前工作目录** |
 | 包内的绝对导入 | 可能失败 | 正常 |
 
-用 `-m` 时，当前目录（通常是项目根）进入 `sys.path`，所以 `from dailypractice.Day10.game_logic import ...` 能找到。而直接运行文件时，`sys.path[0]` 是 `Day10/` 目录，根本看不到 `dailypractice` 这个包。
+用 `-m` 时，当前目录（通常是项目根）进入 `sys.path`，所以 `from python.Day10.game_logic import ...` 能找到。而直接运行文件时，`sys.path[0]` 是 `Day10/` 目录，根本看不到 `python` 这个包。
 
 **所以这个仓库的约定是从根目录用 `python -m` 跑脚本**（根 `README.md` 里写了这条）：
 
 ```bash
-python -m dailypractice.Day10.main
+python -m python.Day10.main
 ```
 
 注意 `-m` 后面用**点号**分隔、**不带 `.py` 后缀**——因为那是模块路径，不是文件路径。
@@ -335,7 +335,7 @@ def check_num(input_num: int, target_num: int) -> str:
 ```python
 import random
 
-from dailypractice.Day10.game_logic import parse_guess, check_num
+from python.Day10.game_logic import parse_guess, check_num
 
 if __name__ == "__main__":
     target_num = random.randint(1, 100)
@@ -358,7 +358,7 @@ if __name__ == "__main__":
 ### `test_game.py`：独立测试
 
 ```python
-from dailypractice.Day10.game_logic import check_num, parse_guess
+from python.Day10.game_logic import check_num, parse_guess
 
 if __name__ == "__main__":
     assert check_num(10, 20) == "小了"
@@ -376,7 +376,7 @@ if __name__ == "__main__":
         raise AssertionError("输入 abc 时预期出现 ValueError")
 ```
 
-**导入路径说明：** 这三个文件最初写的是 `from game_logic import ...`（裸导入），只在「切到该目录直接运行」时有效，用 pytest 跑一直是 `ImportError`。迁移到独立仓库时改成了完整包路径 `dailypractice.Day10.game_logic`。这个坑后面 Day 21 会正面撞上一次。
+**导入路径说明：** 这三个文件最初写的是 `from game_logic import ...`（裸导入），只在「切到该目录直接运行」时有效，用 pytest 跑一直是 `ImportError`。迁移到独立仓库时改成了完整包路径 `python.Day10.game_logic`。这个坑后面 Day 21 会正面撞上一次。
 
 ## 五、当天的三个坑
 
@@ -434,7 +434,7 @@ else:
 但从 pytest 的角度，这是致命的。实测：
 
 ```
-$ pytest dailypractice/Day10/
+$ pytest python/Day10/
 collecting ... collected 0 items
 no tests ran
 ```
@@ -449,7 +449,7 @@ no tests ran
 正确的写法是把断言放进 `test_` 函数、去掉入口保护：
 
 ```python
-from dailypractice.Day10.game_logic import check_num, parse_guess
+from python.Day10.game_logic import check_num, parse_guess
 
 
 def test_check_num() -> None:

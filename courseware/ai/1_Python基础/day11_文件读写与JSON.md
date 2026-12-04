@@ -5,7 +5,7 @@ time: 45 分钟
 uses: [with open, encoding, json.dump 与 json.load, bool 是 int 的子类, 逐层校验, tempfile]
 record:
   - text: 当时的代码 Day11/
-    link: https://github.com/syjlpineapple/ai-learning/tree/main/dailypractice/Day11
+    link: https://github.com/syjlpineapple/ai-learning/tree/main/python/Day11
 ---
 
 # Day 11：文件读写与 JSON

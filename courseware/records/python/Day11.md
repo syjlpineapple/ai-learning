@@ -1,7 +1,7 @@
 # Day 11 · 文件读写与 JSON 数据处理
 
 > **学习日** 2026-10-23（13:31 - 14:31，8 轮对话）
-> **对应代码** [`dailypractice/Day11/`](../../../dailypractice/Day11/)（`history.py` / `test_history.py` / `error.json`）
+> **对应代码** [`python/Day11/`](../../../python/Day11/)（`history.py` / `test_history.py` / `error.json`）
 > **原始对话** `courseware/_raw/markdown/03_Python每日练习出题.md`（对话里称「第十一天」）
 
 ## 本节掌握

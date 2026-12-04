@@ -5,7 +5,7 @@ time: 40 分钟
 uses: [测试覆盖, 测试隔离, Path.write_text, 类型注解不做运行时检查, except Exception 的危害, 链式比较]
 record:
   - text: 当时的代码 Day12/
-    link: https://github.com/syjlpineapple/ai-learning/tree/main/dailypractice/Day12
+    link: https://github.com/syjlpineapple/ai-learning/tree/main/python/Day12
 ---
 
 # Day 12：测试覆盖与异常粒度

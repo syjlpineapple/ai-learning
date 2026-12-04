@@ -1,7 +1,7 @@
 # Day 02 · 随机数与模块导入
 
 > **学习日** 2026-10-17（09:33 - 09:39，2 轮对话）
-> **对应代码** [`dailypractice/Day2.py`](../../../dailypractice/Day2.py)
+> **对应代码** [`python/Day2.py`](../../../python/Day2.py)
 > **原始对话** `courseware/_raw/markdown/01_Python每日练习出题.md`（对话里称「Day 3」）
 
 ## 本节掌握

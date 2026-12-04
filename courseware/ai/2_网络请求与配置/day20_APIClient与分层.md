@@ -5,7 +5,7 @@ time: 50 分钟
 uses: [requests.Session, 函数还是类, URL 拼接, 三层结构, try / finally]
 record:
   - text: 当时的代码 Day20/
-    link: https://github.com/syjlpineapple/ai-learning/tree/main/dailypractice/Day20
+    link: https://github.com/syjlpineapple/ai-learning/tree/main/python/Day20
 ---
 
 # Day 20：APIClient 与分层
@@ -130,7 +130,7 @@ finally:
 ```text
 POST Bearer demo-key application/json
 {"name": "jack"}
-ERROR dailypractice.Day20.api_client: 请求失败
+ERROR python.Day20.api_client: 请求失败
 Traceback (most recent call last):
   ……（省略）
 requests.exceptions.HTTPError: 500 Server Error: Internal Server Error for url: http://127.0.0.1:50392/status/500
@@ -196,7 +196,7 @@ try 里的 return
 **第一版**是一个 `post(url, data)` 函数。请求逻辑完全正确，而且 `except JSONDecodeError` 写在了 `except RequestException` 前面，Day 17 的教训你主动用上了。但今天要练的是架构，这一版还是函数，没有 `Session`。`main.py` 里还有一处：
 
 ```python
-from tests.dailypractice.Day20 import config
+from tests.python.Day20 import config
 config = config.load_config()
 ```
 

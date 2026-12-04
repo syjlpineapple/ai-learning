@@ -5,7 +5,7 @@ time: 45 分钟
 uses: [HTTP 状态码, requests.get, timeout, raise_for_status, requests 异常树]
 record:
   - text: 当时的代码 Day15/day_15.py
-    link: https://github.com/syjlpineapple/ai-learning/blob/main/dailypractice/Day15/day_15.py
+    link: https://github.com/syjlpineapple/ai-learning/blob/main/python/Day15/day_15.py
 ---
 
 # Day 15：HTTP 请求与 requests 异常

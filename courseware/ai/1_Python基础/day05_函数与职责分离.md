@@ -5,7 +5,7 @@ time: 30 分钟
 uses: [def, return, return 与 print, 先定义后调用, 类型注解]
 record:
   - text: 当时的代码 Day4.py
-    link: https://github.com/syjlpineapple/ai-learning/blob/main/dailypractice/Day4.py
+    link: https://github.com/syjlpineapple/ai-learning/blob/main/python/Day4.py
 ---
 
 # Day 5：把判断大小拆成一个函数

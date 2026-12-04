@@ -1,10 +1,10 @@
 # Day 09 · 异常分类、异常链与测试异常
 
 > **学习日** 2026-10-21（10:02 - 10:36，5 轮迭代）
-> **对应代码** [`dailypractice/Day9.py`](../../../dailypractice/Day9.py)
+> **对应代码** [`python/Day9.py`](../../../python/Day9.py)
 > **原始对话** `courseware/_raw/markdown/03_Python每日练习出题.md`（对话里称「第九天」）
 
-> `dailypractice/` 下没有 `Day8.py`，编号本身是断的。对话里的「第八天」就是上一节 Day07。
+> `python/` 下没有 `Day8.py`，编号本身是断的。对话里的「第八天」就是上一节 Day07。
 
 ## 本节掌握
 

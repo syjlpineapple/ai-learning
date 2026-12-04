@@ -1,7 +1,7 @@
 # Day 01 · 猜数字：输入、分支与循环
 
 > **学习日** 2026-10-16（09:40 - 09:53，5 轮对话）
-> **对应代码** [`dailypractice/Day1.py`](../../../dailypractice/Day1.py)
+> **对应代码** [`python/Day1.py`](../../../python/Day1.py)
 > **原始对话** `courseware/_raw/markdown/01_Python每日练习出题.md`（对话里的「Day 1」和「Day 2」都在这一节）
 
 ## 本节掌握

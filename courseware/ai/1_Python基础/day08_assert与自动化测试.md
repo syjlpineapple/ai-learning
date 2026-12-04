@@ -5,7 +5,7 @@ time: 30 分钟
 uses: [assert, AssertionError, 测试函数, 边界值, 验证测试有效]
 record:
   - text: 当时的代码 Day7.py
-    link: https://github.com/syjlpineapple/ai-learning/blob/main/dailypractice/Day7.py
+    link: https://github.com/syjlpineapple/ai-learning/blob/main/python/Day7.py
 ---
 
 # Day 8：不启动游戏，也能知道函数对不对

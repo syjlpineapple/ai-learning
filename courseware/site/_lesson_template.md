@@ -32,7 +32,7 @@ NLP 的公式逐个字母解释，先用小数字算一遍。一课最多两三�
 
 ## 三、今天的作业
 
-写在 `dailypractice/DayNN/`（NLP：`nlp/courseNN/course_NN.py`）。
+写在 `python/DayNN/`（NLP：`nlp/courseNN/course_NN.py`）。
 
 1. 要做的事，一条一条列出来
 2. 运行后看什么

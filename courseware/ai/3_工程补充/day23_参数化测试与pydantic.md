@@ -2,30 +2,43 @@
 kind: lesson
 outline: [2, 2]
 time: 45 分钟
-uses: [pytest.mark.parametrize, pydantic BaseModel, ValidationError, "Field(ge, le)", strict 模式]
+uses: [pytest.mark.parametrize, pydantic BaseModel, Field 约束, ValidationError, pytest.raises]
 record:
-  - text: 当时写的代码 Day23/
-    link: https://github.com/syjlpineapple/ai-learning/tree/main/dailypractice/Day23
+  - text: 当时的代码 Day23/
+    link: https://github.com/syjlpineapple/ai-learning/tree/main/python/Day23
 ---
 
 # Day 23：参数化测试与 pydantic 入门
 
-11-17 你提过一个问题：测试是不是学得太多了。确实多了：Mock 和 fixture 学完，测试工具已经够用。所以今天只花 10 分钟补一个小工具，剩下的时间学一个以后几乎每天都会用到的东西：**pydantic**。
+11-17 你提过一个问题：测试是不是学得太多了。确实多了。Day 21 学 Mock，Day 22 学 fixture，原计划 Day 23 还要继续学测试。我们的目标是做 AI 应用，不是当测试工程师，测试工具现在已经够用。
 
-先记住一句话，今天的两部分就是围绕它展开的：**pytest 验证代码，pydantic 验证数据。**
+所以今天只花 10 分钟补一个小工具，剩下的时间学一个以后几乎每天都会用到的东西：**pydantic**。
+
+先记住一句话，今天的两部分都围绕它：**pytest 验证代码，pydantic 验证数据。**
 
 ## 一、参数化测试（约 10 分钟）
 
-还是那个年龄校验函数：
+假设有一个年龄校验函数：
 
 ```python
 def validate_age(age: int) -> bool:
     return 0 <= age <= 120
 ```
 
-想测 18、0、120、-1、121 这五个数，你可能会在一个测试里写五行 `assert`。能用，但有两个麻烦：数据多了测试会很长；而且第一行一失败，后面四行就不执行了，你只知道「有错」，不知道一共错了几个。
+想测 18、0、120、-1、121 这五种情况，你可能会这样写：
 
-`@pytest.mark.parametrize` 的思路是：**测试函数只写一遍，数据单独列出来，每组数据各跑一次。**
+```python
+def test_validate_age():
+    assert validate_age(18) is True
+    assert validate_age(0) is True
+    assert validate_age(120) is True
+    assert validate_age(-1) is False
+    assert validate_age(121) is False
+```
+
+能用。但要测 30 组数据，就得写 30 行几乎一样的 `assert`。
+
+pytest 提供了 `@pytest.mark.parametrize`：**测试函数只写一遍，数据单独列出来，每组数据各跑一次。**
 
 ```python
 import pytest
@@ -39,33 +52,52 @@ import pytest
         (120, True),
         (-1, False),
         (121, False),
-    ],
+    ]
 )
 def test_validate_age(age, expected):
     assert validate_age(age) is expected
 ```
 
-用 `-v` 运行，你会看到五个独立的测试，方括号里就是那一组数据：
+用 `-v` 运行，你会看到 5 个独立的测试，方括号里就是那一组数据：
 
 ```text
-test_validate_age[18-True] PASSED
-test_validate_age[0-True] PASSED
-test_validate_age[120-True] PASSED
-test_validate_age[-1-False] PASSED
-test_validate_age[121-False] PASSED
+test_validate.py::test_validate_age[18-True] PASSED                      [ 20%]
+test_validate.py::test_validate_age[0-True] PASSED                       [ 40%]
+test_validate.py::test_validate_age[120-True] PASSED                     [ 60%]
+test_validate.py::test_validate_age[-1-False] PASSED                     [ 80%]
+test_validate.py::test_validate_age[121-False] PASSED                    [100%]
+============================== 5 passed in 0.05s ==============================
 ```
 
-这里有个容易忽略的地方：**-1 和 121 这两组比前面三组更重要。** 我试过把函数故意写坏成 `return True`，不管多少岁都通过。只测 18、0、120 的话，测试照样全部通过，根本发现不了。能抓住这个错误的，正是那两组「应该失败」的数据。
+记住：**参数化不是把所有数据塞进一次测试，而是让 pytest 为每组数据单独跑一次测试函数。** 哪一组失败了，一眼就能看出来。
 
 ## 二、pydantic（约 25 分钟，今天的重点）
 
 ### 为什么需要它
 
-回想一下 Day 11 到 Day 14，你读历史记录文件的时候，是不是一个字段一个字段地写 `if` 检查：是不是列表、是不是整数、在不在范围里？以后数据会越来越多：用户提交的表单、接口返回的 JSON，还有大模型返回的 JSON。每次都手写这些检查，代码会被检查淹没。
+假设用户向 AI 应用提交了一份数据：
+
+```json
+{
+    "name": "jack",
+    "age": 25,
+    "email": "jack@gmail.com"
+}
+```
+
+我们希望：`name` 是字符串，`age` 是整数而且不能小于 0，`email` 是字符串。
+
+回想一下 Day 11 到 Day 14，你读历史记录文件时，是一个字段一个字段地写 `if` 检查的。数据一多，代码会被这些检查淹没。
 
 pydantic 换了个思路：**你只用一个类写出「数据应该长什么样」，检查的事交给它。**
 
-你可以把它想成小区门口的保安：数据想进来，先在门口按登记表核对一遍，不合格的当场拦下，并且告诉你哪一项不对。
+### 安装
+
+```bash
+python -m pip install pydantic
+```
+
+你仓库的 `.venv` 里已经装好了（2.14.3），不用再装。
 
 ### 第一个模型
 
@@ -79,7 +111,12 @@ class User(BaseModel):
     email: str
 
 
-user = User(name="jack", age=18, email="jack@email.com")
+user = User(
+    name="jack",
+    age=25,
+    email="jack@gmail.com"
+)
+
 print(user.name)
 print(user.age)
 print(user.email)
@@ -87,11 +124,11 @@ print(user.email)
 
 ```text
 jack
-18
-jack@email.com
+25
+jack@gmail.com
 ```
 
-看起来和普通的类差不多，区别在于继承了 `BaseModel`：创建对象的那一刻，pydantic 已经按每个字段的类型检查过一遍了。
+看起来和普通的类差不多。区别在于 `User` 继承了 `BaseModel`：创建对象的那一刻，pydantic 已经按每个字段的类型检查过一遍了。
 
 ### 数据不对的时候
 
@@ -99,7 +136,11 @@ jack@email.com
 from pydantic import ValidationError
 
 try:
-    User(name="jack", age="hello", email="jack@gmail.com")
+    user = User(
+        name="jack",
+        age="hello",
+        email="jack@gmail.com"
+    )
 except ValidationError as e:
     print(e)
 ```
@@ -108,128 +149,179 @@ except ValidationError as e:
 1 validation error for User
 age
   Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='hello', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing
 ```
 
-这段报错值得仔细读一遍，它说清楚了三件事：**哪个字段**（`age`）、**为什么不行**（不是合法的整数）、**收到的是什么**（`'hello'`）。比你自己写 `raise ValueError("格式错误")` 详细多了。
+`"hello"` 转不成整数，pydantic 抛出 `ValidationError`。这段报错说清了三件事：**哪个字段**（`age`）、**为什么不行**（不是合法的整数）、**收到的是什么**（`'hello'`）。比你自己写 `raise ValueError("格式错误")` 详细得多。
 
-还有一点很贴心：如果有好几个字段同时不对，它会**一次全部列出来**，不会只告诉你第一个。
+### 加上范围限制
 
-### 再加上范围
-
-光检查类型还不够，年龄是整数，但 -5 岁显然不合理。用 `Field` 加上限制：
+光检查类型还不够。年龄是整数，但 -1 岁显然不合理。用 `Field` 加上规则：
 
 ```python
 from pydantic import BaseModel, Field
 
 
 class User(BaseModel):
-    name: str = Field(min_length=2, max_length=20)   # 长度 2 到 20
-    age: int = Field(ge=0, le=120)                    # 0 到 120
+    name: str = Field(min_length=2, max_length=20)
+    age: int = Field(ge=0, le=120)
     email: str
 ```
 
-`ge` 是 greater than or equal（大于等于），`le` 是 less than or equal（小于等于），`gt` 是严格大于。这样，数据的规则就集中写在模型里了，不用散落在各处的 `if` 里。
+| 参数 | 含义 |
+|---|---|
+| `min_length=2` | 最少 2 个字符 |
+| `max_length=20` | 最多 20 个字符 |
+| `ge=0` | 大于等于 0（greater than or equal） |
+| `le=120` | 小于等于 120（less than or equal） |
+| `gt=0` | 严格大于 0（greater than） |
 
-我拿这个模型试了几个年龄，有两个结果你可能想不到：
-
-- 传 `"18"`（字符串）能通过，pydantic 自动把它转成了整数 18
-- 传 `True` 也能通过，而且变成了 **1**
-
-第二个是不是很眼熟？Day 11-12 讲过，`bool` 是 `int` 的子类。pydantic 默认是「宽松模式」，能转就转。如果你希望只收真正的整数，加上 `strict=True`：
-
-```python
-age: int = Field(ge=0, le=120, strict=True)
-```
-
-这样 `"18"`、`True`、`18.0` 就都会被拦下来。
-
-另外提醒一句，`email: str` 只检查它是不是字符串，`"不是邮箱"` 也能过。检查邮箱格式要用 `EmailStr`，还得另装一个包，等用到再说。
-
-### 它在 AI 应用里站在哪
-
-后面做 AI 应用时，pydantic 会出现在两个关口：
+传一个名字只有一个字、年龄 -1 的用户进去：
 
 ```text
-用户提交的数据 → 【pydantic 检查】→ 交给大模型 → 大模型返回 JSON → 【pydantic 检查】→ 你的业务代码
+2 validation errors for User2
+name
+  String should have at least 2 characters [type=string_too_short, input_value='j', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/string_too_short
+age
+  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-1, input_type=int]
+    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal
 ```
 
-第一个关口挡住用户乱填的数据，第二个关口挡住大模型「胡说八道」的格式。第二个关口是 Day 35 的内容，到时候今天学的模型会直接用上。
+（演示时我给这个模型起名叫 `User2`，所以报错第一行是 `User2`。）两个字段都错了，它**一次全部列出来**，不会只告诉你第一个。
 
-## 三、今天的作业
+这样，数据的规则就集中写在模型里，不用散落在各处的 `if` 里。
 
-在 `dailypractice/Day23/` 下新建三个文件：
+注意：`email: str` 只检查它是不是字符串，`"不是邮箱"` 也能通过。邮箱格式的校验以后再学。
 
-1. **`user_model.py`**：`User` 模型。`name` 是字符串，长度 2-20；`age` 是整数，0-120；`email` 是字符串
-2. **`product_model.py`**：`ProductRequest` 模型。`product_name` 是字符串；`price` 是浮点数，必须大于 0；`platform` 是字符串
-3. **`test_models.py`**：用参数化测试检查 `User` 的年龄。18、0、120 能创建成功；-1、121 要抛出 `ValidationError`（用 `pytest.raises(ValidationError)`）
+## 三、pydantic 在 AI 应用里站在哪（约 5 分钟）
 
-还有一件小事：你的 `.venv` 里装了 pydantic，但根目录的 `pyproject.toml` 没写它。现在能用，换一台电脑就不行了。在 `dependencies` 里加一行 `"pydantic>=2.10"`。
+假设我们在做 AI 电商文案生成系统，用户提交：
 
-写完运行：
-
-```powershell
-python -m pytest dailypractice/Day23 -v
+```json
+{
+    "product_name": "无线蓝牙耳机",
+    "price": 199,
+    "platform": "淘宝"
+}
 ```
 
-把三个文件和运行结果发给我。如果有兴趣，在测试数据里加一组 `age=True`，猜猜它会成功还是失败，再跑一下看看你猜得对不对。
+定义一个请求模型：
 
-## 四、小测
+```python
+from pydantic import BaseModel, Field
 
-**1.** `@pytest.mark.parametrize` 是做什么的？
+
+class ProductRequest(BaseModel):
+    product_name: str
+    price: float = Field(gt=0)
+    platform: str
+```
+
+数据先过它这一关，合法的才交给大模型：
+
+```text
+用户提交产品信息 → 【pydantic 校验】 → 调用大模型 API → 处理大模型返回的结果
+```
+
+后面的 FastAPI、大模型结构化输出、Agent 都会用到它。
+
+## 四、今天的作业
+
+在 `python/Day23/` 下新建三个文件：
+
+1. **`user_model.py`**：`User` 模型。`name` 字符串，长度 2～20；`age` 整数，0～120；`email` 字符串
+2. **`product_model.py`**：`ProductRequest` 模型。`product_name` 字符串；`price` 浮点数，**必须大于 0**；`platform` 字符串
+3. **`test_models.py`**：用 `@pytest.mark.parametrize` 测 `User` 的年龄：18、0、120 能创建成功；-1、121 要失败。失败的情况用 `pytest.raises(ValidationError)`
+
+## 五、小测
+
+**1.** `@pytest.mark.parametrize` 的作用是什么？
 
 - A. 自动生成 Python 类
-- B. 用多组数据分别执行同一个测试函数
+- B. 使用多组输入数据分别执行同一个测试函数
 - C. 自动捕获异常
+- D. 自动连接数据库
 
 **2.** pydantic 模型为什么要继承 `BaseModel`？
 
-- A. 让 Python 支持多线程
-- B. 获得 pydantic 的数据校验能力
-- C. 自动连接接口
+- A. 为了让 Python 支持多线程
+- B. 为了获得 pydantic 的数据校验和模型能力
+- C. 为了自动连接 API
+- D. 为了自动生成数据库
 
-**3.** `age: int = Field(ge=0, le=120)`，传入 `age=True` 会怎样？
+**3.** 数据不符合 pydantic 模型的校验规则时，通常会发生什么？
 
-- A. 报错，`True` 不是整数
-- B. 通过，`age` 变成 1
-- C. 通过，`age` 还是 `True`
+- A. 自动忽略错误字段
+- B. 返回 `None`
+- C. 抛出 `ValidationError`
+- D. 自动修复所有错误
 
 <details>
 <summary>答案</summary>
 
 1. B。
 2. B。
-3. B。宽松模式会把 `True` 转成 1，因为 `bool` 是 `int` 的子类。想拒绝它，就加 `strict=True`。
+3. C。它不会悄悄放过，也不会帮你改，直接抛异常，告诉你哪里不对。
 
 </details>
 
-## 讲评（11-17，你已经做到的部分）
+## 讲评（11-19）
 
-你那天把两段演示都跑通了：`parametrize_test.py` 和 `pydantic_demo.py`。作业的三个文件还没开始写。
+写作业之前，你先把课上的两段演示敲了一遍：`parametrize_test.py` 和 `pydantic_demo.py`，我重新跑过，都能正常运行。`parametrize_test.py` 里只写了 18、0、120 三组，-1 和 121 这两组「应该失败」的没写。这两组其实更重要：我把函数故意写坏成 `return True`，只测那三组的话，3 个测试照样全过。
 
-**`parametrize_test.py`** 运行结果：
+11-19 你交了作业的三个文件和理解题。
 
-```text
-dailypractice/Day23/parametrize_test.py::test_validate_age[18-True] PASSED
-dailypractice/Day23/parametrize_test.py::test_validate_age[0-True] PASSED
-dailypractice/Day23/parametrize_test.py::test_validate_age[120-True] PASSED
-3 passed
-```
+**`user_model.py` 完全符合要求。**
 
-参数化的写法完全正确，而且你测了 0 和 120 这两个边界，这一点很好。只差一步：课上例子里的 `(-1, False)` 和 `(121, False)` 没写进去。就像前面说的，少了这两组，函数写成 `return True` 也照样 3 个全过。把它们补上，这个测试才真正有用。
-
-另外有个小习惯：`age:int` 冒号后面加个空格写成 `age: int`，`(18,True)` 逗号后面也加空格。这是 Python 通行的写法，`ruff format` 可以帮你自动改。
-
-**`pydantic_demo.py`** 运行结果和课上一模一样，`ValidationError` 也正确接住了：
+**`product_model.py`** 写成了 `price: float = Field(ge=0)`。`ge` 是大于**等于**，价格为 0 也能通过。我把两种写法各做成一个模型（`ProductGe` 用 `ge=0`，`ProductGt` 用 `gt=0`），都传 `price=0`：
 
 ```text
-jack
-18
-jack@email.com
-1 validation error for User
-age
-  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='hello', input_type=str]
+product_name='无线蓝牙耳机' price=0.0 platform='淘宝'
+1 validation error for ProductGt
+price
+  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]
+    For further information visit https://errors.pydantic.dev/2.14/v/greater_than
 ```
 
-可以再往前走一小步：`print(e)` 是写给人看的。如果程序要知道「到底是哪个字段错了」，用 `e.errors()`，它返回一个列表，每一项里有 `loc`（哪个字段）、`type`（什么错误）、`msg`（说明）。写作业的测试时你可能会用到。
+第一行是 `ProductGe`，0 元的商品被收下了；后面是 `ProductGt`，被拦了下来。
 
-接下来把三个作业文件写完，发给我看。
+要求是「必须大于 0」，所以要用 `gt=0`。仓库里的 `product_model.py` 现在还是 `ge=0`，记得改过来。
+
+**`test_models.py`** 是这次最该讲的。第一版是这样：
+
+```python
+def test_model(age, expected):
+    try:
+        user = User(name="jack", age=age, email="jack@gmail.com")
+    except ValidationError as e:
+        print(e)
+```
+
+两个问题：`expected` 根本没用上；出错了只是打印，没有断言。**这样的测试永远不会失败。** 我把模型故意写错，上限从 120 改成 200，再用这个写法跑：5 个全部 PASSED，121 岁明明该被拦下却被放了进来，测试一声不吭。
+
+改成断言的写法：
+
+```python
+def test_model(age, expected):
+    if expected:
+        user = User(name="jack", age=age, email="jack@gmail.com")
+        assert user.age == age
+    else:
+        with pytest.raises(ValidationError):
+            User(name="jack", age=age, email="jack@gmail.com")
+```
+
+同一个写错的模型，这次 121 那一组失败了：
+
+```text
+FAILED test_demo.py::test_with_assert[121-False] - Failed: DID NOT RAISE Vali...
+```
+
+这就是 `pytest.raises` 比自己写 `try/except` 好的地方：抛了 `ValidationError` 就通过；没抛、或者抛了别的异常，都算失败。
+
+你后来按这个写法改好了，就是 `practice/test_models.py` 现在的样子。它开头导入的是 `dailypractice.Day23.practice.user_model`，练习目录后来改名成了 `python/`，这一行要跟着改成 `python.Day23.practice.user_model`。我按改名后的路径跑了一遍，5 个全部通过。
+
+理解题你答的是 **1B、2B、3C**，全对。
+
+这一天最重要的收获：**数据进入业务逻辑之前，先校验结构和类型。** 下一天在这个基础上，学怎么描述更复杂的数据：列表、可以为空的字段，以及模型里套模型。

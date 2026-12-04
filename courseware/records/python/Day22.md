@@ -1,7 +1,7 @@
 # Day 22 · pytest Fixture 与测试资源管理
 
 > **学习日** 2026-11-13（11:47 - 14:03，3 轮迭代）
-> **对应代码** [`dailypractice/Day22/`](../../../dailypractice/Day22/)（`api_client.py` / `test_api_client.py`）
+> **对应代码** [`python/Day22/`](../../../python/Day22/)（`api_client.py` / `test_api_client.py`）
 > **原始对话** `courseware/_raw/markdown/11_Python每日练习出题 (3).md`（对话里称「Day 22」）
 
 > **A 线最后一节。** 从 Day01 的 `input()` 到这里的 fixture，同一个「猜数字」项目演化成了带配置管理、
@@ -303,7 +303,7 @@ from unittest.mock import MagicMock
 import pytest
 import requests
 
-from dailypractice.Day22.api_client import APIClient
+from python.Day22.api_client import APIClient
 
 
 @pytest.fixture
@@ -353,9 +353,9 @@ def test_call_close(api_client):
 实测运行结果：
 
 ```text
-dailypractice/Day22/test_api_client.py::test_success PASSED       [ 33%]
-dailypractice/Day22/test_api_client.py::test_post_fail PASSED     [ 66%]
-dailypractice/Day22/test_api_client.py::test_call_close PASSED    [100%]
+python/Day22/test_api_client.py::test_success PASSED       [ 33%]
+python/Day22/test_api_client.py::test_post_fail PASSED     [ 66%]
+python/Day22/test_api_client.py::test_call_close PASSED    [100%]
 3 passed in 0.26s
 ```
 

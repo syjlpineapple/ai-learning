@@ -1,7 +1,7 @@
 # Day 20 · APIClient 类、Session 复用与分层架构
 
 > **学习日** 2026-11-06（10:18 - 11:24，3 版迭代）
-> **对应代码** [`dailypractice/Day20/`](../../../dailypractice/Day20/)（`api_client.py` / `config.py` / `main.py` / 三个 `.env.*`）
+> **对应代码** [`python/Day20/`](../../../python/Day20/)（`api_client.py` / `config.py` / `main.py` / 三个 `.env.*`）
 > **原始对话** `courseware/_raw/markdown/08_Python每日练习出题 (1).md`（对话里称「Day 20」）
 
 > A 线第一个真正像「项目」的作业：把前 19 天的配置管理、HTTP 请求、日志、异常处理整合成三个各司其职的模块。
@@ -323,8 +323,8 @@ from json import JSONDecodeError
 
 from requests import RequestException
 
-from dailypractice.Day20.api_client import APIClient
-from dailypractice.Day20.config import load_config
+from python.Day20.api_client import APIClient
+from python.Day20.config import load_config
 
 if __name__ == '__main__':
     logging.basicConfig(level=logging.INFO)

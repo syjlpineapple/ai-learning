@@ -1,7 +1,7 @@
 # Day 12 · 测试覆盖、类型注解的边界与异常粒度
 
 > **学习日** 2026-10-26（09:17 - 10:51，6 轮对话）
-> **对应代码** [`dailypractice/Day12/`](../../../dailypractice/Day12/)（`history.py` / `test_history.py`）
+> **对应代码** [`python/Day12/`](../../../python/Day12/)（`history.py` / `test_history.py`）
 > **原始对话** `courseware/_raw/markdown/03_Python每日练习出题.md`（对话里称「Day 12」）
 
 > 这是 `history.py` 重写的第二遍。四遍的侧重分别是：
@@ -233,8 +233,8 @@ assert load_history(str(not_exist)) == []
 import tempfile
 from pathlib import Path
 
-from dailypractice.Day12.history import load_history
-from dailypractice.Day12.history import save_history
+from python.Day12.history import load_history
+from python.Day12.history import save_history
 
 
 def test_history():

@@ -1,7 +1,7 @@
 # Day 18 · 环境变量、.env 与密钥安全
 
 > **学习日** 2026-11-04（10:51 - 11:44，5 轮对话）
-> **对应代码** [`dailypractice/Day18/day_18.py`](../../../dailypractice/Day18/day_18.py) 与 `Day18/.env`
+> **对应代码** [`python/Day18/day_18.py`](../../../python/Day18/day_18.py) 与 `Day18/.env`
 > **原始对话** `courseware/_raw/markdown/03_Python每日练习出题.md`（对话里称「第 18 天」）
 
 > A 线从这里进入配置管理。Day18 单环境 → Day19 多环境 → Day20 `APIClient` 类。

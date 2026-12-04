@@ -5,7 +5,7 @@ time: 40 分钟
 uses: [logging, 日志级别, getLogger(__name__), 模块记录、入口配置, 返回值的歧义]
 record:
   - text: 当时的代码 Day13/
-    link: https://github.com/syjlpineapple/ai-learning/tree/main/dailypractice/Day13
+    link: https://github.com/syjlpineapple/ai-learning/tree/main/python/Day13
 ---
 
 # Day 13：日志与返回值的语义
@@ -72,18 +72,18 @@ JSON 格式错误
 
 ```text
 == 文件不存在
-WARNING:dailypractice.Day13.history:历史记录文件不存在
+WARNING:python.Day13.history:历史记录文件不存在
 []
 == [10, 20, 30]
-INFO:dailypractice.Day13.history:开始读取历史记录
+INFO:python.Day13.history:开始读取历史记录
 [10, 20, 30]
 == hello
-INFO:dailypractice.Day13.history:开始读取历史记录
-WARNING:dailypractice.Day13.history:JSON 格式错误
+INFO:python.Day13.history:开始读取历史记录
+WARNING:python.Day13.history:JSON 格式错误
 []
 == [10, 101]
-INFO:dailypractice.Day13.history:开始读取历史记录
-WARNING:dailypractice.Day13.history:历史记录数字超出范围
+INFO:python.Day13.history:开始读取历史记录
+WARNING:python.Day13.history:历史记录数字超出范围
 []
 ```
 

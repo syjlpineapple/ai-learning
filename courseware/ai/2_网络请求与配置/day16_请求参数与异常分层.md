@@ -5,7 +5,7 @@ time: 45 分钟
 uses: [params, dict | None = None, logger.exception, 记录后 raise, except 的顺序]
 record:
   - text: 当时的代码 Day16/day_16.py
-    link: https://github.com/syjlpineapple/ai-learning/blob/main/dailypractice/Day16/day_16.py
+    link: https://github.com/syjlpineapple/ai-learning/blob/main/python/Day16/day_16.py
 ---
 
 # Day 16：请求参数与异常分层
@@ -107,7 +107,7 @@ except requests.exceptions.RequestException:
 拿它去请求 `/html`（200，正文是 HTML），日志是这样的：
 
 ```text
-ERROR - dailypractice.Day16.day_16 - HTTP 请求失败，URL: http://127.0.0.1:63973/html
+ERROR - python.Day16.day_16 - HTTP 请求失败，URL: http://127.0.0.1:63973/html
 Traceback (most recent call last):
   ……（中间的 traceback 这里省略）
 requests.exceptions.JSONDecodeError: Expecting value: line 1 column 1 (char 0)

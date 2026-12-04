@@ -5,7 +5,7 @@ time: 40 分钟
 uses: [pytest.fixture, yield 前后两段, fixture 作用域, pytest.raises]
 record:
   - text: 当时的代码 Day22/
-    link: https://github.com/syjlpineapple/ai-learning/tree/main/dailypractice/Day22
+    link: https://github.com/syjlpineapple/ai-learning/tree/main/python/Day22
 ---
 
 # Day 22：Fixture 与测试资源
@@ -197,9 +197,9 @@ PyCharm 还报了两条提示，性质不同：「未解析的引用 `mock_respo
 最终版实测三个测试全部通过：
 
 ```text
-dailypractice/Day22/test_api_client.py::test_success PASSED              [ 33%]
-dailypractice/Day22/test_api_client.py::test_post_fail PASSED            [ 66%]
-dailypractice/Day22/test_api_client.py::test_call_close PASSED           [100%]
+python/Day22/test_api_client.py::test_success PASSED              [ 33%]
+python/Day22/test_api_client.py::test_post_fail PASSED            [ 66%]
+python/Day22/test_api_client.py::test_call_close PASSED           [100%]
 ============================== 3 passed in 0.40s ==============================
 ```
 

@@ -1,7 +1,7 @@
 # Day 15 · HTTP 请求与 requests 异常体系
 
 > **学习日** 2026-10-28（15:38 - 16:07，2 轮对话）
-> **对应代码** [`dailypractice/Day15/day_15.py`](../../../dailypractice/Day15/day_15.py)
+> **对应代码** [`python/Day15/day_15.py`](../../../python/Day15/day_15.py)
 > **原始对话** `courseware/_raw/markdown/03_Python每日练习出题.md`（对话里称「Day 15」）
 
 > A 线从这里开始离开本地，走向网络。后面 Day16-20 都在这条线上加码，最终做出 `APIClient` 类。

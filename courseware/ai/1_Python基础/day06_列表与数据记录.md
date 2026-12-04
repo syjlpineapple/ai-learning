@@ -5,7 +5,7 @@ time: 30 分钟
 uses: [列表, append(), 索引与切片, 可变与引用, continue]
 record:
   - text: 当时的代码 Day5.py
-    link: https://github.com/syjlpineapple/ai-learning/blob/main/dailypractice/Day5.py
+    link: https://github.com/syjlpineapple/ai-learning/blob/main/python/Day5.py
 ---
 
 # Day 6：把每一次猜测记下来

@@ -5,7 +5,7 @@ time: 30 分钟
 uses: [计数器 +=, try / except, ValueError, 先校验再计数]
 record:
   - text: 当时的代码 Day3.py
-    link: https://github.com/syjlpineapple/ai-learning/blob/main/dailypractice/Day3.py
+    link: https://github.com/syjlpineapple/ai-learning/blob/main/python/Day3.py
 ---
 
 # Day 4：数一数猜了几次

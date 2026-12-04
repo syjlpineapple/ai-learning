@@ -41,7 +41,7 @@ courseware/
 几条约定：
 
 - **文件夹就是课表**。阶段文件夹前面带序号，课文文件名前面带补零的编号（`day07`、`lesson34`），在编辑器左侧按名字排序就是学习顺序。
-- **作业不放在这里**：AI 应用开发写在仓库根目录的 `dailypractice/DayNN/`，NLP 写在仓库根目录的 `nlp/courseNN/`，和原来一样。
+- **作业不放在这里**：AI 应用开发写在仓库根目录的 `python/DayNN/`，NLP 写在仓库根目录的 `nlp/courseNN/`，和原来一样。
 - **课表只在一处维护**：`.vitepress/lessons.ts`。`ai/README.md`、`nlp/README.md`、网站的侧边栏和课表页都由它生成。新写一课，在 lessons.ts 里给那一天加上 `file`，启动一次网站，README 就会更新。
 - **新课按 `site/_lesson_template.md` 写**，只用编辑器也认的 Markdown（折叠用 `<details>`），保证不开网站也能看。
 

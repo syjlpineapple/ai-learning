@@ -1,7 +1,7 @@
 # Day 07 · assert 断言与自动化测试
 
 > **学习日** 2026-10-21（09:36 - 09:46，2 轮对话）
-> **对应代码** [`dailypractice/Day7.py`](../../../dailypractice/Day7.py)
+> **对应代码** [`python/Day7.py`](../../../python/Day7.py)
 > **原始对话** `courseware/_raw/markdown/03_Python每日练习出题.md`（对话里称「第八天」）
 
 ## 本节掌握

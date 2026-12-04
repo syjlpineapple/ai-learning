@@ -5,7 +5,7 @@ time: 45 分钟
 uses: [返回空值还是抛异常, 异常继承, except 的顺序, 裸 raise, 运算符优先级, 自定义异常]
 record:
   - text: 当时的代码 Day14/
-    link: https://github.com/syjlpineapple/ai-learning/tree/main/dailypractice/Day14
+    link: https://github.com/syjlpineapple/ai-learning/tree/main/python/Day14
 ---
 
 # Day 14：错误语义与异常继承

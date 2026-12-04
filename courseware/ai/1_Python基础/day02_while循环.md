@@ -5,7 +5,7 @@ time: 30 分钟
 uses: [while True, break 与 exit(), str.isdigit(), 先判断再转换]
 record:
   - text: 当时的代码 Day1.py
-    link: https://github.com/syjlpineapple/ai-learning/blob/main/dailypractice/Day1.py
+    link: https://github.com/syjlpineapple/ai-learning/blob/main/python/Day1.py
 ---
 
 # Day 2：让它一直猜下去

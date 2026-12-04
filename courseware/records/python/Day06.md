@@ -1,7 +1,7 @@
 # Day 06 · 统计函数、控制流与边界条件
 
 > **学习日** 2026-10-19 出题 / 2026-10-20 交作业（10:38、10:50 两版）
-> **对应代码** [`dailypractice/Day6.py`](../../../dailypractice/Day6.py)
+> **对应代码** [`python/Day6.py`](../../../python/Day6.py)
 > **原始对话** `courseware/_raw/markdown/01_Python每日练习出题.md`（对话里称「第 7 天」）
 
 ## 本节掌握
