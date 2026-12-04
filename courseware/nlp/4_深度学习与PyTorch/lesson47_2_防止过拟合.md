@@ -364,6 +364,8 @@ print("最好的模型:", "测试集准确率 =", round(test_acc, 4))
 | 不加 dropout，早停 | 7 | 0.8482 |
 | dropout 0.5，早停（patience 5） | 11 | 0.8540 |
 
+第 1 行是上一页训练 60 轮的模型。第 2 行是 `train_with_early_stopping(dropout_p=0.0)`，dropout 为 0 就等于没有 dropout，它在第 12 轮停下，保存的是第 7 轮。第 3 行就是上面刚跑的。
+
 两个办法都有用，一起用最好：从 0.8411 提高到 0.8540。
 
 > 注意：这些差别不大。测试集 2398 条，1% 大约是 24 条评论，再换一个随机种子，数字会有一些波动。我还试过停下来时第 16 轮的模型，测试集是 0.8624，反而比保存的第 11 轮高一点。验证 Loss 最低，不保证测试集一定最好，它只是训练时我们**能用的**最好依据（测试集不能看）。
@@ -431,11 +433,11 @@ print("最好的模型:", "测试集准确率 =", round(test_acc, 4))
 `train_with_early_stopping` 已经能传入 `dropout_p` 和 `patience`，直接调用就行：
 
 ```python
-for p, pat in ((0.5, 10), (0.3, 5)):
+for p, pat in ((0.5, 10), (0.3, 5)):         # 每次取一对：第 2 题 (0.5, 10)，第 3 题 (0.3, 5)
     print(f"===== dropout={p} patience={pat} =====")
-    train_with_early_stopping(dropout_p=p, patience=pat)
-    best_model = ReviewNet(len(vocab), 64, 64, dropout=p)
-    best_model.load_state_dict(torch.load("best_model.pt"))
+    train_with_early_stopping(dropout_p=p, patience=pat)        # 训练，最好的一版存进 best_model.pt
+    best_model = ReviewNet(len(vocab), 64, 64, dropout=p)       # 建一个结构一样的模型
+    best_model.load_state_dict(torch.load("best_model.pt"))     # 读回最好的那一版
     print("最好的模型: 测试集准确率 =", round(evaluate(best_model, test_data)[1], 4))
 ```
 
