@@ -22,7 +22,7 @@ uses: [dropout, nn.Dropout, 早停, patience, "state_dict()", torch.save 与 tor
 | 第 2 节「词表和 Dataset」那一段 | `vocab`（1817 个字）、`train_data`（7671 条）、`val_data`（1918 条）、`test_data`（2398 条） | 建模型要 `len(vocab)`；训练、评估要三份数据 |
 | 第 4 节「评估要换个写法」的第一段代码 | `loss_fn`（交叉熵）、`evaluate(model, data)` | `evaluate` 切到评估模式，算整份数据的 Loss 和准确率，返回 `(loss, acc)` |
 
-上一页的 `ReviewNet` 不用复制，这一页第 2 节会重新写一个加了 dropout 的。上一页第 5 节的训练也不用复制，这一页会重新训练。
+上一页的 `ReviewNet` 不用复制，这一页第 2 节会重新写一个加了 dropout 的。上一页训练 60 轮的那段代码也不用复制，这一页会重新训练。
 
 这一页训练次数多，建议分两次学：第 1～3 节一次，第 4～7 节一次。
 
