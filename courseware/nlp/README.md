@@ -141,13 +141,13 @@ nlp/
 | 第 45 课（三） | [nn.Module](4_深度学习与PyTorch/lesson45_3_nnModule.md) | 自己写模型：\_\_init\_\_ 准备层，forward 写计算；parameters() 交给优化器 | ✅ 有课文 |
 | 第 45 课（四） | [softmax 与交叉熵](4_深度学习与PyTorch/lesson45_4_softmax与交叉熵.md) | 两个分数变成概率，分类用的 Loss | ✅ 有课文 |
 | 第 45 课（五） | [第一个神经网络分类器](4_深度学习与PyTorch/lesson45_5_第一个神经网络分类器.md) | TF-IDF 特征 + nn.Linear（就是第 37 课的逻辑回归），再加一个隐藏层比效果 | ✅ 有课文 |
-| 第 46 课（一） | Embedding | one-hot 乘矩阵，就等于查表 | 编写中 |
-| 第 46 课（二） | 文本变张量 | 按字建词表、截断、padding，做出 input\_ids | 编写中 |
-| 第 46 课（三） | Dataset 与 DataLoader | 一次取一批，打乱顺序 | 编写中 |
-| 第 46 课（四） | 带 mask 的平均池化 | 每个字一个向量，变成一句话一个向量，PAD 不算进去 | 编写中 |
-| 第 46 课（五） | Embedding 分类模型 | 完整训练，和 45-5、第 36 课比较 | 编写中 |
-| 第 47 课（一） | 验证集与 Loss 曲线 | train() / eval()、no\_grad()，在 Jupyter 里画 Loss 曲线 | 编写中 |
-| 第 47 课（二） | 防止过拟合 | dropout、早停、保存验证集上最好的模型 | 编写中 |
+| 第 46 课（一） | [Embedding](4_深度学习与PyTorch/lesson46_1_Embedding.md) | one-hot 乘矩阵，就等于查表 | ✅ 有课文 |
+| 第 46 课（二） | [文本变张量](4_深度学习与PyTorch/lesson46_2_文本变张量.md) | 按字建词表、截断、padding，做出 input\_ids | ✅ 有课文 |
+| 第 46 课（三） | [Dataset 与 DataLoader](4_深度学习与PyTorch/lesson46_3_Dataset与DataLoader.md) | 一次取一批，打乱顺序 | ✅ 有课文 |
+| 第 46 课（四） | [带 mask 的平均池化](4_深度学习与PyTorch/lesson46_4_带mask的平均池化.md) | 每个字一个向量，变成一句话一个向量，PAD 不算进去 | ✅ 有课文 |
+| 第 46 课（五） | [Embedding 分类模型](4_深度学习与PyTorch/lesson46_5_Embedding分类模型.md) | 完整训练，和 TF-IDF 模型比较；看模型学到了什么 | ✅ 有课文 |
+| 第 47 课（一） | [验证集与 Loss 曲线](4_深度学习与PyTorch/lesson47_1_验证集与Loss曲线.md) | train() / eval()、no\_grad()，在 Jupyter 里画 Loss 曲线 | ✅ 有课文 |
+| 第 47 课（二） | [防止过拟合](4_深度学习与PyTorch/lesson47_2_防止过拟合.md) | dropout、早停、保存验证集上最好的模型 | ✅ 有课文 |
 | 第 48 课（一） | RNN | 按顺序读一句话，手算一步 hidden state | 编写中 |
 | 第 48 课（二） | LSTM | 梯度消失、门的直觉、nn.LSTM 的输出形状，和 46-5 比 | 编写中 |
 | 第 48 课（三） | TextCNN | 选学 | 编写中 |
