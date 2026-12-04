@@ -7,14 +7,22 @@ uses: [dropout, nn.Dropout, 早停, patience, "state_dict()", torch.save 与 tor
 
 # 第 47 课（二）：防止过拟合
 
-上一页的 Loss 曲线显示：模型第 7 轮以后就开始背训练集的答案，验证 Loss 一路上升。训练到第 60 轮，测试集准确率只有 0.8411。
+上一页[《验证集与 Loss 曲线》](./lesson47_1_验证集与Loss曲线.md)训练了一个偏大的模型（每个字 64 个数，平均池化后接一个 64 个神经元的隐藏层），训练 60 轮，每轮记下训练集和验证集的 Loss。Loss 曲线显示：模型第 7 轮以后就开始背训练集的答案，验证 Loss 一路上升。训练到第 60 轮，测试集准确率只有 0.8411。
 
 这一页学两个办法：
 
 1. **dropout**：训练时故意「捣乱」，让模型没法死记硬背
 2. **早停**：验证集一直不见好，就停下来，并且留下最好的那一版
 
-这一页的代码接着上一页写，数据、词表、`evaluate` 函数都不变，可以在 `nlp/course47/course47_1.ipynb` 里接着写，也可以新建 `course47_2.ipynb`，把上一页「三份数据」「评估要换个写法」那两节的代码（划分数据、建词表、Dataset、`evaluate`）复制过来。
+这一页的代码接着上一页写，数据、词表、`evaluate` 函数都不变。可以在 `nlp/course47/course47_1.ipynb` 里接着写，也可以新建 `course47_2.ipynb`，从上一页复制三段代码过来：
+
+| 从上一页复制 | 得到的变量 | 这一页用来干什么 |
+|---|---|---|
+| 第 2 节「三份数据」的第一段代码（import、读数据、划分两次） | `torch`、`nn`、`DataLoader` 等；`texts_train` 等 | 后面所有代码都要用 |
+| 第 2 节「词表和 Dataset」那一段 | `vocab`（1817 个字）、`train_data`（7671 条）、`val_data`（1918 条）、`test_data`（2398 条） | 建模型要 `len(vocab)`；训练、评估要三份数据 |
+| 第 4 节「评估要换个写法」的第一段代码 | `loss_fn`（交叉熵）、`evaluate(model, data)` | `evaluate` 切到评估模式，算整份数据的 Loss 和准确率，返回 `(loss, acc)` |
+
+上一页的 `ReviewNet` 不用复制，这一页第 2 节会重新写一个加了 dropout 的。上一页第 5 节的训练也不用复制，这一页会重新训练。
 
 这一页训练次数多，建议分两次学：第 1～3 节一次，第 4～7 节一次。
 
@@ -32,15 +40,17 @@ uses: [dropout, nn.Dropout, 早停, patience, "state_dict()", torch.save 与 tor
 
 ### 用 nn.Dropout 试一下
 
-```python
-torch.manual_seed(0)
-dropout = nn.Dropout(0.5)
-x = torch.ones(10)
+先拿 10 个 1 试试，看 dropout 把它们变成什么：
 
-dropout.train()
+```python
+torch.manual_seed(0)       # dropout 是随机挑的，固定随机数，每次运行结果一样
+dropout = nn.Dropout(0.5)  # 一个 dropout 层，比例 0.5：每个数有一半的机会被变成 0
+x = torch.ones(10)         # 10 个 1，假装是隐藏层 10 个神经元的输出
+
+dropout.train()            # 单独一个层也有训练、评估两种模式，先切到训练模式
 print("训练时:", dropout(x))
-print("训练时:", dropout(x))
-dropout.eval()
+print("训练时:", dropout(x))   # 同样的 x 再送一次
+dropout.eval()             # 切到评估模式
 print("评估时:", dropout(x))
 ```
 
@@ -55,7 +65,7 @@ print("评估时:", dropout(x))
 `x` 是 10 个 1。看三件事：
 
 - **训练时，一部分变成了 0**，而且两次变成 0 的位置不一样，每次都重新随机挑
-- **没变成 0 的，变成了 2**。因为一半被关掉了，剩下的要放大一倍，这样平均下来，总量和原来差不多。比例是 0.5，就放大 $1\div(1-0.5)=2$ 倍
+- **没变成 0 的，变成了 2**。因为一半被关掉了，剩下的要放大一倍，这样平均下来，总量和原来差不多。比例是 0.5，就放大 $1\div(1-0.5)=2$ 倍。算一下平均：每个 1 有一半机会变成 0，一半机会变成 2，平均是 $0.5\times0+0.5\times2=1$，正好等于原来的 1
 - **评估时，什么都不做**，原样输出
 
 最后一条很重要：dropout 只在训练时捣乱。评估和预测时，要让所有神经元都参与，给出最稳定的结果。
@@ -64,30 +74,30 @@ print("评估时:", dropout(x))
 
 ## 2. 把 dropout 加进模型
 
-放在隐藏层和输出层之间：
+放在隐藏层和输出层之间，关掉的是隐藏层 64 个神经元里的一部分：
 
 ```python
 class ReviewNet(nn.Module):
     def __init__(self, vocab_size, embed_dim, n_hidden, dropout=0.0):
         super().__init__()
-        self.embedding = nn.Embedding(vocab_size, embed_dim, padding_idx=0)
-        self.hidden = nn.Linear(embed_dim, n_hidden)
-        self.dropout = nn.Dropout(dropout)
-        self.output = nn.Linear(n_hidden, 2)
+        self.embedding = nn.Embedding(vocab_size, embed_dim, padding_idx=0)   # 每个字一行，embed_dim 个数
+        self.hidden = nn.Linear(embed_dim, n_hidden)                          # 隐藏层
+        self.dropout = nn.Dropout(dropout)                                    # 新加：dropout 层
+        self.output = nn.Linear(n_hidden, 2)                                  # 输出层：差评分数、好评分数
 
-    def forward(self, input_ids):
-        vectors = self.embedding(input_ids)
-        mask = (input_ids != 0).float().unsqueeze(-1)
-        sentence = (vectors * mask).sum(dim=1) / mask.sum(dim=1)
-        h = torch.relu(self.hidden(sentence))
-        h = self.dropout(h)
-        return self.output(h)
+    def forward(self, input_ids):                                 # input_ids: (batch, 50)
+        vectors = self.embedding(input_ids)                       # (batch, 50, 64)
+        mask = (input_ids != 0).float().unsqueeze(-1)             # (batch, 50, 1)  真的字是 1，补的是 0
+        sentence = (vectors * mask).sum(dim=1) / mask.sum(dim=1)  # (batch, 64)     只对真的字求平均
+        h = torch.relu(self.hidden(sentence))                     # (batch, 64)     隐藏层加 ReLU
+        h = self.dropout(h)                                       # (batch, 64)     新加：训练时随机把一部分变成 0
+        return self.output(h)                                     # (batch, 2)
 
 
 print(ReviewNet(len(vocab), 64, 64, dropout=0.5))
 ```
 
-和上一页的模型比，只多了两行：`__init__` 里建一个 `nn.Dropout`，`forward` 里在隐藏层后面用它。
+和上一页的模型比，只多了两行：`__init__` 里建一个 `nn.Dropout`，`forward` 里在隐藏层后面用它。其他几行和上一页一模一样：`mask`、`sentence` 两行是带 mask 的平均池化，只对真的字求平均，补的 0 号不算。
 
 `dropout=0.0` 是默认值：不写就是 0，等于没有 dropout，和上一页的模型一样。
 
@@ -102,44 +112,56 @@ ReviewNet(
 )
 ```
 
-dropout 没有要学的参数，所以加了它，参数个数不变，还是 120578 个。
+`Embedding(1817, 64, ...)` 里的 1817 是词表大小 `len(vocab)`。
+
+dropout 没有要学的参数，它只是随机挑一些数变成 0，所以加了它，参数个数不变，还是上一页的 120578 个：
+
+- Embedding 表：$1817\times64=116288$
+- 隐藏层：$64\times64+64=4160$
+- 输出层：$2\times64+2=130$
+- 合计：$116288+4160+130=120578$
 
 ## 3. 加了 dropout，再训练 60 轮
 
-把训练写成一个函数，后面还要用：
+这一节想看：加了 dropout，过拟合是不是来得慢了。办法是**只改 dropout 这一个地方**，其他全部和上一页一样（随机种子 0、每批 64 条、学习率 1.0、训练 60 轮），再和上一页的结果比。比的是三件事：验证 Loss 最低在第几轮、最低是多少、第 60 轮涨到了多少。
+
+先把训练一轮写成一个函数，后面还要用：
 
 ```python
 def train_one_epoch(model, loader, optimizer):
-    model.train()
-    for input_ids, labels in loader:
-        optimizer.zero_grad()
-        loss = loss_fn(model(input_ids), labels)
-        loss.backward()
-        optimizer.step()
+    model.train()                                   # 训练模式：dropout 起作用
+    for input_ids, labels in loader:                # 一批一批取数据
+        optimizer.zero_grad()                       # 1. 清空上一批的梯度
+        loss = loss_fn(model(input_ids), labels)    # 2. 前向传播，算 Loss（loss_fn 是上一页定义的）
+        loss.backward()                             # 3. 反向传播
+        optimizer.step()                            # 4. 更新参数
 ```
 
-这就是上一页训练循环的里面那一层：训练一轮。
+这就是上一页训练循环的里面那一层：从 `model.train()` 到 `optimizer.step()`，训练一轮。
 
 ```python
 torch.manual_seed(0)
-model = ReviewNet(len(vocab), 64, 64, dropout=0.5)
+model = ReviewNet(len(vocab), 64, 64, dropout=0.5)                  # 唯一的不同：dropout=0.5
 train_loader = DataLoader(train_data, batch_size=64, shuffle=True)
 optimizer = torch.optim.SGD(model.parameters(), lr=1.0)
 
 train_losses, val_losses = [], []
 for epoch in range(1, 61):
-    train_one_epoch(model, train_loader, optimizer)
-    train_loss, train_acc = evaluate(model, train_data)
+    train_one_epoch(model, train_loader, optimizer)       # 训练一轮
+    train_loss, train_acc = evaluate(model, train_data)   # 评估模式下算，dropout 不起作用
     val_loss, val_acc = evaluate(model, val_data)
     train_losses.append(train_loss)
     val_losses.append(val_loss)
-    if epoch % 10 == 0:
+    if epoch % 10 == 0:                                   # 每 10 轮打印一次
         print(f"第 {epoch} 轮  训练 Loss = {train_loss:.4f}  验证 Loss = {val_loss:.4f}  "
               f"训练准确率 = {train_acc:.4f}  验证准确率 = {val_acc:.4f}")
 
+# 找验证 Loss 最小的一轮：min 找最小的数，.index 找它的位置，位置从 0 开始，所以加 1
 best = val_losses.index(min(val_losses)) + 1
 print("验证 Loss 最小的一轮:", best, round(min(val_losses), 4))
 ```
+
+注意训练 Loss 是用 `evaluate` 算的：`evaluate` 里先 `model.eval()`，dropout 不起作用，所有神经元都参与。下一轮开头 `train_one_epoch` 里的 `model.train()` 再把 dropout 打开。
 
 运行结果：
 
@@ -157,7 +179,7 @@ print("验证 Loss 最小的一轮:", best, round(min(val_losses), 4))
 
 ![加了 dropout 以后：训练 Loss 降得慢了，验证 Loss 在第 17 轮左右最低，之后上升得也慢得多](./img/lesson47_2_dropout_loss.png)
 
-和上一页不加 dropout 的比一比：
+和上一页不加 dropout 的比一比（左边一列是上一页训练 60 轮的结果，数字都抄在这里了）：
 
 | | 不加 dropout | dropout 0.5 |
 |---|---:|---:|
@@ -176,7 +198,13 @@ print("验证 Loss 最小的一轮:", best, round(min(val_losses), 4))
 
 ## 4. 早停：一直不见好，就停下来
 
-上一页作业看到，验证 Loss 不是平滑地变化的，有起有伏。所以不能「这一轮比上一轮差就停」，要给它几次机会。
+上一页作业打印过不加 dropout 时前 10 轮的验证 Loss：
+
+```text
+[0.4338, 0.4041, 0.3875, 0.403, 0.3936, 0.3807, 0.3745, 0.3856, 0.415, 0.3887]
+```
+
+验证 Loss 不是平滑地变化的，有起有伏：第 4 轮（0.403）比第 3 轮（0.3875）高，可第 6、7 轮又降了下去，第 7 轮最低。如果第 4 轮一变差就停，就错过了后面更好的第 7 轮。所以不能「这一轮比上一轮差就停」，要给它几次机会。
 
 **早停**（early stopping）的规则：
 
@@ -189,11 +217,11 @@ print("验证 Loss 最小的一轮:", best, round(min(val_losses), 4))
 
 ### 怎么保存模型？
 
-模型学到的东西，全在参数里。`model.state_dict()` 把所有参数，连名字一起，装进一个字典：
+模型学到的东西，全在参数里。`model.state_dict()` 把所有参数，连名字一起，装进一个字典。这里的 `model` 是第 3 节刚训练完的那个 dropout 模型：
 
 ```python
-for name, t in model.state_dict().items():
-    print(name, tuple(t.shape))
+for name, t in model.state_dict().items():   # 字典的每一项：名字 → 参数（一个 Tensor）
+    print(name, tuple(t.shape))              # 打印名字和形状
 ```
 
 运行结果：
@@ -206,7 +234,9 @@ output.weight (2, 64)
 output.bias (2,)
 ```
 
-和 `nn.Module` 那一页的 `named_parameters()` 很像，名字是「层的名字.参数的名字」。
+和[《nn.Module》](./lesson45_3_nnModule.md)那一页的 `named_parameters()` 很像：那一页用它一个一个拿出参数，每个都带着名字，名字是「层的名字.参数的名字」。这里也一样，`hidden.weight` 就是 `self.hidden` 那一层的权重，64 个神经元、每个 64 个权重。
+
+列表里没有 `dropout`，因为 dropout 没有参数。五个形状各自乘出来再相加，$1817\times64+64\times64+64+2\times64+2=120578$，就是第 2 节算的参数个数。
 
 保存和读回来：
 
@@ -219,26 +249,31 @@ new_model.load_state_dict(torch.load("best_model.pt"))   # 再把参数读进去
 
 这里：
 
-- `torch.save(..., "best_model.pt")`：存成一个文件。`.pt` 是 PyTorch 文件常用的扩展名。我实测这个模型的文件大约 474 KB
+- `torch.save(..., "best_model.pt")`：存成一个文件。`.pt` 是 PyTorch 文件常用的扩展名。我实测这个模型的文件大约 474 KB：120578 个参数，每个是 float32，占 4 字节，$120578\times4=482312$ 字节，约 471 KB，再加上参数名字这些信息
+- `torch.load("best_model.pt")`：把文件读回来，得到的是和 `state_dict()` 一样的字典
 - 读的时候，要**先建一个结构一样的模型**，再用 `load_state_dict` 把参数填进去。文件里只有参数，没有模型的结构
 
-这和第 36 课用 `joblib` 保存 sklearn 的模型是一个道理：训练一次，存下来，以后直接用。
+这和[《完整的中文文本分类项目》](../2_传统机器学习/lesson36_完整的中文文本分类项目.md)那一课用 `joblib` 保存 sklearn 的模型是一个道理：训练一次，存下来，以后直接用。
 
 ## 5. 把早停写进训练
 
+把第 4 节的四条规则写成代码。建模型、训练一轮的写法和第 3 节一样，只是每轮训练完多了「比一比、存不存、停不停」：
+
 ```python
 def train_with_early_stopping(dropout_p, patience=5, max_epochs=100):
+    # ---------- 和第 3 节一样：固定随机数，建模型、DataLoader、优化器 ----------
     torch.manual_seed(0)
     model = ReviewNet(len(vocab), 64, 64, dropout=dropout_p)
     train_loader = DataLoader(train_data, batch_size=64, shuffle=True)
     optimizer = torch.optim.SGD(model.parameters(), lr=1.0)
 
+    # ---------- 早停要记的两个数 ----------
     best_val_loss = float("inf")
     bad_epochs = 0
 
     for epoch in range(1, max_epochs + 1):
         train_one_epoch(model, train_loader, optimizer)
-        val_loss, val_acc = evaluate(model, val_data)
+        val_loss, val_acc = evaluate(model, val_data)   # 只看验证集，测试集不看
 
         if val_loss < best_val_loss:
             best_val_loss = val_loss
@@ -262,9 +297,11 @@ def train_with_early_stopping(dropout_p, patience=5, max_epochs=100):
 | `best_val_loss = float("inf")` | 到目前为止最好的验证 Loss。`float("inf")` 是无穷大，第一轮的 Loss 一定比它小 |
 | `bad_epochs = 0` | 连续几轮没变好 |
 | `if val_loss < best_val_loss:` | 这一轮变好了：记下新的最好值，计数清零，保存模型 |
+| `torch.save(...)` | 每次变好都存一次，同一个文件名，新的覆盖旧的。所以文件里永远是到目前为止最好的那一版 |
 | `else:` | 没变好：计数加 1 |
 | `if bad_epochs == patience: break` | 连续 `patience` 轮没变好，跳出循环，停止训练 |
 | `max_epochs=100` | 最多训练 100 轮，免得一直不停 |
+| `return model` | 返回的是**最后一轮**的模型，不一定是最好的。最好的那一版在 `best_model.pt` 里，第 6 节读回来用 |
 
 运行：
 
@@ -294,16 +331,20 @@ model = train_with_early_stopping(dropout_p=0.5)
 连续 5 轮没变好，停止训练
 ```
 
+先对一下：第 10 轮验证 Loss 是 0.3570，和第 3 节第 10 轮的 0.3570 一样。因为随机种子、模型、数据、学习率都和第 3 节一样，前面每一轮都会算出同样的数。
+
 第 9 轮没变好，计数到 1；第 10 轮又变好了，计数清零。第 11 轮是最好的，之后连续 5 轮都没超过它，第 16 轮停了下来。
 
 保存的是**第 11 轮**的模型，不是第 16 轮的。
 
 ## 6. 读回最好的模型，在测试集上考一次
 
+训练时一直没看测试集。现在训练结束、模型选好了（第 11 轮那一版），才在测试集上考一次：
+
 ```python
-best_model = ReviewNet(len(vocab), 64, 64, dropout=0.5)
-best_model.load_state_dict(torch.load("best_model.pt"))
-test_loss, test_acc = evaluate(best_model, test_data)
+best_model = ReviewNet(len(vocab), 64, 64, dropout=0.5)     # 先建一个结构一样的模型
+best_model.load_state_dict(torch.load("best_model.pt"))     # 填进第 11 轮的参数
+test_loss, test_acc = evaluate(best_model, test_data)       # evaluate 会切到评估模式，dropout 不起作用
 print("最好的模型:", "测试集准确率 =", round(test_acc, 4))
 ```
 
@@ -329,9 +370,9 @@ print("最好的模型:", "测试集准确率 =", round(test_acc, 4))
 
 ### 可是，还不如更小的模型
 
-[Embedding 分类模型](./lesson46_5_Embedding分类模型.md)那一页的模型更简单：每个字 32 个数，没有隐藏层。它的测试集准确率是 0.8786，比这一页的大模型怎么调都好。
+[Embedding 分类模型](./lesson46_5_Embedding分类模型.md)那一页的模型更简单：每个字 32 个数，没有隐藏层，一共 62050 个参数，只有这一页 120578 个的一半。它的测试集准确率是 0.8786，比这一页的大模型怎么调都好。
 
-这说明：**防止过拟合，第一步是不要用太大的模型。** dropout 和早停是在模型已经偏大时的补救。[第 32 课](../2_传统机器学习/lesson32_模型复杂度.md)讲模型复杂度时也是同一个道理：模型太复杂，就容易背答案。
+这说明：**防止过拟合，第一步是不要用太大的模型。** dropout 和早停是在模型已经偏大时的补救。[《模型复杂度》](../2_传统机器学习/lesson32_模型复杂度.md)那一课也是同一个道理：模型太复杂，就容易背答案。
 
 ## 7. 第 47 课小结
 

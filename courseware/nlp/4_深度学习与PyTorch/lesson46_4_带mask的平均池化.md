@@ -44,7 +44,7 @@ $[2,\ 3]$ 就代表了「太慢」这整句话。
 
 ## 2. 问题：补的 0 也被算进去了
 
-上一页说过，评论长短不一，短的要在后面补 `[PAD]`。截到 4 个字的话，「太慢」变成：
+[《文本变张量》](./lesson46_2_文本变张量.md)那一页说过：评论长短不一，要先定一个长度，短的在后面补编号 0，也就是 `[PAD]`，每一行一样长，才能叠成一个矩阵。截到 4 个字的话，「太慢」变成：
 
 ```text
 太  慢  [PAD]  [PAD]
@@ -62,9 +62,11 @@ vectors = torch.tensor([
     [0.0, 0.0],   # [PAD]
     [0.0, 0.0],   # [PAD]
 ])
-print("直接平均:", vectors.mean(dim=0))
-print("只平均前两个:", vectors[:2].mean(dim=0))
+print("直接平均:", vectors.mean(dim=0))           # 4 行加起来，除以 4
+print("只平均前两个:", vectors[:2].mean(dim=0))   # 只取前 2 行（太、慢），加起来除以 2
 ```
+
+`mean(dim=0)` 是沿第 0 维求平均：4 行对应位置的数加起来，再除以行数，4 行变成 1 行。
 
 新建 `nlp/course46/course46_4.ipynb` 运行，结果：
 
@@ -90,7 +92,7 @@ print("只平均前两个:", vectors[:2].mean(dim=0))
 
 ```python
 torch.manual_seed(0)
-embedding = nn.Embedding(5, 2, padding_idx=0)
+embedding = nn.Embedding(5, 2, padding_idx=0)   # 表有 5 行（5 个编号），每行 2 个数；编号 0 是补齐用的
 print(embedding.weight)
 ```
 
@@ -107,12 +109,14 @@ tensor([[ 0.0000,  0.0000],
 
 `padding_idx=0` 的意思是：**编号 0 是补齐用的**。所以第 0 行一开始就是全 0。
 
-而且训练时，这一行也不会被改：
+而且训练时，这一行也不会被改。
+
+怎么看出来？训练时 optimizer 按梯度改参数，梯度是 0 的那一行就不会动。所以看一下第 0 行的梯度。办法和[《Embedding》](./lesson46_1_Embedding.md)那一页一样：查几个编号，把取出来的数全部加起来当 Loss，`backward()` 以后看表里每一行的梯度。
 
 ```python
-out = embedding(torch.tensor([3, 4, 0, 0]))
-out.sum().backward()
-print(embedding.weight.grad)
+out = embedding(torch.tensor([3, 4, 0, 0]))   # 像一条「两个字 + 两个补齐」的评论，查出 4 行
+out.sum().backward()                          # 全部加起来当 Loss，反向传播
+print(embedding.weight.grad)                  # 表里每一行的梯度
 ```
 
 运行结果：
@@ -124,6 +128,8 @@ tensor([[0., 0.],
         [1., 1.],
         [1., 1.]])
 ```
+
+编号 3、4 各出现一次，Loss 是直接把数加起来的，每个数对 Loss 的影响都是 1，所以第 3、4 行的梯度是 1。
 
 编号 0 出现了两次，可第 0 行的梯度还是 0。PyTorch 特意不给它算梯度，所以 `[PAD]` 的向量永远是 0。
 
@@ -173,12 +179,12 @@ tensor([[1., 1., 0., 0.],
 
 ## 5. 让 mask 和向量对上形状
 
-送进 Embedding 以后，向量的形状是 `(2, 4, 2)`：2 条评论、每条 4 个位置、每个位置 2 个数。
+第 4 节那两条评论（形状 `(2, 4)`）送进 Embedding 以后，每个编号换成 2 个数，向量的形状是 `(2, 4, 2)`：2 条评论、每条 4 个位置、每个位置 2 个数。
 
 mask 的形状是 `(2, 4)`，少了最后一维。要让 mask 乘到向量上，先给它加一维：
 
 ```python
-m = mask.unsqueeze(-1)
+m = mask.unsqueeze(-1)   # 第 4 节的 mask（已经变成 1 和 0），在最后加一维
 print("mask:", mask.shape, " unsqueeze 后:", m.shape)
 ```
 
@@ -192,6 +198,8 @@ mask: torch.Size([2, 4])  unsqueeze 后: torch.Size([2, 4, 1])
 
 为什么要这样？`(2, 4, 2)` 和 `(2, 4, 1)` 相乘时，最后一维的 1 会**自动复制**成 2。效果就是：**每个位置的 1 或 0，乘到这个位置的每一个数上**。
 
+拿第一条评论 `[3, 4, 0, 0]` 来看。假设编号 3（太）的向量是 $[1,\ 2]$，编号 4（慢）是 $[3,\ 4]$（第 6 节就会把表设成这样）：
+
 | 位置 | 向量 | mask | 相乘后 |
 |---|---|---:|---|
 | 太 | $[1,\ 2]$ | 1 | $[1,\ 2]$ |
@@ -203,11 +211,13 @@ mask: torch.Size([2, 4])  unsqueeze 后: torch.Size([2, 4, 1])
 
 ## 6. 完整的平均池化
 
-把表设成好算的数，一步一步看：
+把表设成好算的数，这样每一步的结果都能手算对照。一步一步看。
+
+接着第 4、5 节的代码写：`input_ids` 是第 4 节那两条评论 `[[3, 4, 0, 0], [2, 3, 4, 1]]`，`m` 是第 5 节加了一维的 mask，形状 `(2, 4, 1)`。
 
 ```python
 embedding = nn.Embedding(5, 2, padding_idx=0)
-embedding.weight = nn.Parameter(torch.tensor([
+embedding.weight = nn.Parameter(torch.tensor([   # 把表换成下面这组好算的数
     [0.0, 0.0],    # 0 [PAD]
     [0.5, 0.5],    # 1 [UNK]
     [2.0, 0.0],    # 2
@@ -215,23 +225,25 @@ embedding.weight = nn.Parameter(torch.tensor([
     [3.0, 4.0],    # 4
 ]))
 
-vectors = embedding(input_ids)
+vectors = embedding(input_ids)   # 查表：每个编号换成 2 个数，(2, 4) 变成 (2, 4, 2)
 print("vectors.shape:", vectors.shape)
 print("m.shape:", m.shape)
 
-masked = vectors * m
+masked = vectors * m             # 每个位置乘上 1 或 0，补的位置变成 0
 print("masked.shape:", masked.shape)
 
-summed = masked.sum(dim=1)
+summed = masked.sum(dim=1)       # 沿第 1 维（4 个位置）加起来：每条评论一个总和
 print("summed:", summed)
 
-count = m.sum(dim=1)
+count = m.sum(dim=1)             # mask 也沿第 1 维加起来：每条评论有几个真的字
 print("count:", count)
 
-sentence = summed / count
+sentence = summed / count        # 总和除以真的字数
 print("sentence:", sentence)
 print("sentence.shape:", sentence.shape)
 ```
+
+`embedding.weight = nn.Parameter(...)` 是把整张表换成自己定的数，[《Embedding》](./lesson46_1_Embedding.md)那一页用过同样的写法。
 
 运行结果：
 
@@ -256,6 +268,14 @@ sentence.shape: torch.Size([2, 2])
 | 2 | `.sum(dim=1)` | (2, 2) | 每条评论，把所有位置的向量加起来 |
 | 3 | `m.sum(dim=1)` | (2, 1) | 每条评论有几个真的字 |
 | 4 | `summed / count` | (2, 2) | 总和除以真的字数 |
+
+形状为什么这样变：
+
+- `(2, 4, 2)` 的三维，第 0 维是 2 条评论，第 1 维是 4 个位置，第 2 维是每个字的 2 个数。`sum(dim=1)` 把第 1 维加掉，每条评论的 4 个位置合成 1 个，所以变成 `(2, 2)`
+- `m` 是 `(2, 4, 1)`，同样加掉第 1 维，变成 `(2, 1)`：每条评论一个数
+- `(2, 2)` 除以 `(2, 1)`：最后一维的 1 自动复制成 2，每条评论的 2 个数，都除以这条评论自己的字数
+
+输出里的 `grad_fn=...`，意思是这个结果是从参数（Embedding 表）算出来的，PyTorch 记下了是怎么算的，以后可以求梯度。这里不用管它。
 
 验算第一条 `[3, 4, 0, 0]`：编号 3 是 $[1,\ 2]$，编号 4 是 $[3,\ 4]$，加起来 $[4,\ 6]$，除以 2，得 $[2,\ 3]$。对上了。
 
@@ -292,15 +312,22 @@ print("直接 mean:", vectors.mean(dim=1))
 
 ## 8. 写成一个函数
 
+把第 4～6 节的几步写在一起：
+
 ```python
 def mean_pool(vectors, input_ids):
-    mask = (input_ids != 0).float().unsqueeze(-1)
-    return (vectors * mask).sum(dim=1) / mask.sum(dim=1)
+    mask = (input_ids != 0).float().unsqueeze(-1)            # 真的字 1、补的 0，再在最后加一维
+    return (vectors * mask).sum(dim=1) / mask.sum(dim=1)     # 乘 mask、按位置加起来、除以真的字数
 
 
-print(mean_pool(embedding(input_ids), input_ids))
-print(mean_pool(torch.randn(8, 50, 32), torch.randint(1, 100, (8, 50))).shape)
+print(mean_pool(embedding(input_ids), input_ids))   # 用第 6 节的表和第 4 节的两条评论
+print(mean_pool(torch.randn(8, 50, 32), torch.randint(1, 100, (8, 50))).shape)   # 只看形状
 ```
+
+一行一行看：
+
+- `mask = ...`：一行做了三件事，从左往右依次是第 4 节的 `input_ids != 0`（真的字是 `True`）、`.float()`（变成 1 和 0）、第 5 节的 `.unsqueeze(-1)`（形状 `(条数, 字数)` 变成 `(条数, 字数, 1)`）
+- `return ...`：就是第 6 节表里的 4 步。`vectors * mask` 让补的位置变成 0，`.sum(dim=1)` 每条评论按位置加起来，`mask.sum(dim=1)` 是每条评论的真字数，两者相除
 
 运行结果：
 
@@ -310,9 +337,11 @@ tensor([[2.0000, 3.0000],
 torch.Size([8, 32])
 ```
 
-第二行用随机数测试形状：8 条评论、每条 50 个字、每个字 32 个数，池化后是 `(8, 32)`。`torch.randint(1, 100, (8, 50))` 是 8 行 50 列、1 到 99 之间的随机整数，当成编号用。
+第一行和第 6 节一步一步算出来的 `sentence` 一样。
 
-第 46 课（五）的模型，在 `forward` 里就会用这三行。这也是为什么第 45 课说要学 `nn.Module`：这一步不是现成的层，要自己写。
+第二行用随机数测试形状：8 条评论、每条 50 个字、每个字 32 个数，池化后是 `(8, 32)`。`torch.randn(8, 50, 32)` 是这个形状的随机小数，当成查出来的字向量；`torch.randint(1, 100, (8, 50))` 是 8 行 50 列、1 到 99 之间的随机整数，当成编号用。编号都不是 0，所以这里没有补齐的位置，只是检查形状对不对。
+
+下一页[《Embedding 分类模型》](./lesson46_5_Embedding分类模型.md)的模型，在 `forward` 里就会用这几行。这也是为什么[《nn.Module》](./lesson45_3_nnModule.md)那一页说，要自己写一个继承 `nn.Module` 的类：`nn.Sequential` 只能把现成的层一层接一层排起来，而「带 mask 求平均」不是现成的层，要自己写在 `forward` 里。
 
 ## 9. 小测
 

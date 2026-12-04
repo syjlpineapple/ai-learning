@@ -7,7 +7,7 @@ uses: [词表, "[PAD] 与 [UNK]", 截断, 补齐, input_ids]
 
 # 第 46 课（二）：文本变张量
 
-上一页的 Embedding，输入是每个字的**编号**。词表是我们随手写的 4 个字。
+上一页[《Embedding》](./lesson46_1_Embedding.md)讲了：`nn.Embedding` 是一张表，每个字占一行，输入是每个字的**编号**（整数），输出是那一行的向量。那一页的词表是我们随手写的 4 个字：好 0、吃 1、太 2、慢 3。
 
 真实的评论有几千种字，长短也不一样。这一页解决三个问题：
 
@@ -53,9 +53,9 @@ import torch
 
 texts = ["很好吃", "太慢了", "好吃但是太慢", "很慢"]
 
-counter = Counter()
+counter = Counter()          # 空的计数器
 for text in texts:
-    counter.update(text)
+    counter.update(text)     # 把这条评论的每个字各加 1 次
 print(counter)
 ```
 
@@ -65,14 +65,16 @@ print(counter)
 Counter({'慢': 3, '很': 2, '好': 2, '吃': 2, '太': 2, '了': 1, '但': 1, '是': 1})
 ```
 
-`Counter` 是 Python 自带的计数工具。`counter.update(text)` 把这条评论里每个字都数一遍，加到总数上。
+`Counter` 是 Python 自带的计数工具。`counter.update(text)` 把这条评论里每个字都数一遍，加到总数上。交给它的是字符串，它和 `list()` 一样，一个字一个字地拆开来数。
+
+比如「慢」：「太慢了」「好吃但是太慢」「很慢」里各有 1 个，一共 3 次。
 
 然后按出现次数从多到少，给每个字一个编号：
 
 ```python
-vocab = {"[PAD]": 0, "[UNK]": 1}
-for ch, count in counter.most_common():
-    vocab[ch] = len(vocab)
+vocab = {"[PAD]": 0, "[UNK]": 1}          # 编号 0、1 先留给两个特殊符号
+for ch, count in counter.most_common():   # 从出现最多的字开始
+    vocab[ch] = len(vocab)                # 新字的编号 = 字典里已有几个
 print(vocab)
 ```
 
@@ -86,6 +88,7 @@ print(vocab)
 
 - `counter.most_common()`：按次数从多到少，一个一个给出「字、次数」
 - `vocab[ch] = len(vocab)`：字典里已经有几个，新来的字编号就是几。所以编号是 2、3、4……一个接一个
+- 「很」「好」「吃」「太」都出现 2 次，次数一样的，按第一次出现的先后排：「很好吃」是第一条，所以「很」3、「好」4、「吃」5，「太」6
 
 ### 两个特殊的「字」
 
@@ -103,6 +106,7 @@ PAD 是 padding（填充）的缩写，UNK 是 unknown（不认识）的缩写�
 有了词表，查一下每个字的编号就行：
 
 ```python
+# 列表推导式：一个字一个字地查编号，放进一个列表
 print([vocab.get(ch, 1) for ch in "很好吃"])
 print([vocab.get(ch, 1) for ch in "太难吃了"])
 ```
@@ -115,6 +119,8 @@ print([vocab.get(ch, 1) for ch in "太难吃了"])
 ```
 
 `vocab.get(ch, 1)`：在字典里找 `ch`，找到了就返回它的编号；**找不到就返回 1**，也就是 `[UNK]`。
+
+对着第 2 节的词表查：「很」3、「好」4、「吃」5；「太」6、「难」查不到是 1、「吃」5、「了」7。
 
 第二条里的「难」，建词表的 4 条评论里没有出现过，所以变成了 1。
 
@@ -133,8 +139,8 @@ print([vocab.get(ch, 1) for ch in "太难吃了"])
 
 ```python
 def encode(text, max_len):
-    ids = [vocab.get(ch, 1) for ch in text[:max_len]]
-    ids = ids + [0] * (max_len - len(ids))
+    ids = [vocab.get(ch, 1) for ch in text[:max_len]]   # 截断：只取前 max_len 个字，查编号
+    ids = ids + [0] * (max_len - len(ids))              # 补齐：不够的在后面补 0
     return ids
 
 
@@ -153,12 +159,13 @@ for text in texts:
 
 一行一行看：
 
-- `text[:max_len]`：只取前 `max_len` 个字。「好吃但是太慢」有 6 个字，只留下「好吃但是」
+- `text[:max_len]`：只取前 `max_len` 个字。「好吃但是太慢」有 6 个字，只留下「好吃但是」，查词表得到 `[4, 5, 8, 9]`
 - `[0] * (max_len - len(ids))`：还差几个，就补几个 0。「很慢」2 个字，补 2 个 0；正好 4 个字的，`4 - 4 = 0`，不补
 
 现在 4 条都是 4 个数，可以叠成一个矩阵了：
 
 ```python
+# 先把 4 条评论各自编码成 4 个数，得到一个「列表的列表」，再整个变成 Tensor
 input_ids = torch.tensor([encode(t, 4) for t in texts])
 print(input_ids)
 print(input_ids.shape, input_ids.dtype)
@@ -174,15 +181,17 @@ tensor([[3, 4, 5, 0],
 torch.Size([4, 4]) torch.int64
 ```
 
-形状是 `(评论条数, 每条的长度)`，类型是整数 `int64`。这就是 `nn.Embedding` 要的输入。
+形状是 `(评论条数, 每条的长度)`，类型是整数 `int64`。这就是 `nn.Embedding` 要的输入：上一页「一批话」那一节，送进去的也是这样一个整数矩阵，每行一句话，每个数是一个字的编号。
 
 > 注意：补的 0 只是占位置的，没有任何意思。可是送进 Embedding 以后，0 也会查出一个向量。怎么不让它影响结果，是第 46 课（四）的内容。
 
 ## 5. 换成真实的数据
 
-现在用第 37 课的 9589 条训练评论建词表。
+现在用第 37 课的 9589 条训练评论建词表。划分方法和第 37 课、[《第一个神经网络分类器》](./lesson45_5_第一个神经网络分类器.md)完全一样（参数一样，分出来的训练集也一样），下面的代码已经写全了，不用回去看。
 
 ### 一共有多少种字？
+
+接着上面的 Notebook 写，`Counter` 是第 2 节导入的：
 
 ```python
 import pandas as pd
@@ -190,15 +199,20 @@ from sklearn.model_selection import train_test_split
 
 df = pd.read_csv("../data/waimai_10k.csv")
 texts_train, texts_test, y_train, y_test = train_test_split(
-    df["review"], df["label"], test_size=0.2, random_state=42, stratify=df["label"]
+    df["review"],          # 评论文字
+    df["label"],           # 标签：1 好评，0 差评
+    test_size=0.2,         # 20% 做测试集，剩下 9589 条做训练集
+    random_state=42,       # 固定随机数，每次分出来的都一样
+    stratify=df["label"]   # 训练集、测试集里好评差评的比例和原数据一样
 )
 
 real = Counter()
-for text in texts_train:
+for text in texts_train:       # 只数训练集
     real.update(text)
-print("不同的字:", len(real))
+print("不同的字:", len(real))   # 字典里有几个键，就有几种字
+# real.values() 是每种字的次数；次数 >= 2 的，每个记 1，加起来
 print("出现 2 次以上:", sum(1 for c in real.values() if c >= 2))
-print("最常见:", real.most_common(10))
+print("最常见:", real.most_common(10))   # 次数最多的 10 个
 ```
 
 运行结果：
@@ -220,10 +234,11 @@ print("最常见:", real.most_common(10))
 ### 截到多长？
 
 ```python
-lengths = texts_train.str.len()
+lengths = texts_train.str.len()          # 每条训练评论有几个字
 for q in (0.5, 0.9, 0.99):
-    print(q, lengths.quantile(q))
+    print(q, lengths.quantile(q))        # 有 50%、90%、99% 的评论不超过多长
 print("超过 50 个字的比例:", (lengths > 50).mean())
+print("最长:", lengths.max())
 ```
 
 运行结果：
@@ -233,12 +248,15 @@ print("超过 50 个字的比例:", (lengths > 50).mean())
 0.9 50.0
 0.99 125.0
 超过 50 个字的比例: 0.09813327771404734
+最长: 437
 ```
 
 这里：
 
 - `.str.len()`：每条评论有几个字
 - `.quantile(0.9)`：有 90% 的评论不超过这个长度
+- `(lengths > 50).mean()`：`lengths > 50` 逐条判断，超过的是 `True`，没超过的是 `False`。求平均时 `True` 当 1、`False` 当 0，平均数就是「超过 50 个字的占多少」，约 9.8%
+- `lengths.max()`：最长的一条有几个字
 
 一半的评论不超过 17 个字，90% 不超过 50 个字。最长的一条有 437 个字。
 

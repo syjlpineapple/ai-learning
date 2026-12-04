@@ -23,13 +23,17 @@ $$
 
 $x=2$，真实答案 $y=6$，$w$ 从 1 开始。
 
-那时梯度公式是你自己推出来的：
+那时梯度公式是你自己用链式法则推出来的：
+
+- 把 $\hat y$ 代进去：$L=(wx-y)^2$
+- 外层是「平方」，$u^2$ 的导数是 $2u$，这里 $u=wx-y$，得到 $2(wx-y)$
+- 里层是 $wx-y$，$w$ 变 1，它变 $x$，再乘上 $x$
 
 $$
 \frac{\partial L}{\partial w}=2x(wx-y)=2\times2\times(1\times2-6)=-16
 $$
 
-现在让 PyTorch 来算。
+现在让 PyTorch 来算。这次不写梯度公式，只写前向传播，看它算出的梯度是不是也是 -16。
 
 ## 2. 三步让 PyTorch 算梯度
 
@@ -38,18 +42,18 @@ $$
 ```python
 import torch
 
-x = torch.tensor(2.0)
-y = torch.tensor(6.0)
-w = torch.tensor(1.0, requires_grad=True)
+x = torch.tensor(2.0)                      # 输入，是数据
+y = torch.tensor(6.0)                      # 真实答案，是数据
+w = torch.tensor(1.0, requires_grad=True)  # 要学的参数，从 1 开始
 
-y_pred = w * x
-loss = (y_pred - y) ** 2
+y_pred = w * x                 # 前向传播：预测 = w × x
+loss = (y_pred - y) ** 2       # Loss = (预测 - 真实答案)²
 
 print("loss:", loss)
 
-loss.backward()
+loss.backward()                # 反向传播：算出 w 的梯度
 
-print("w.grad:", w.grad)
+print("w.grad:", w.grad)       # 取出梯度
 ```
 
 运行结果：
@@ -59,7 +63,7 @@ loss: tensor(16., grad_fn=<PowBackward0>)
 w.grad: tensor(-16.)
 ```
 
-`w.grad` 是 -16，和手推的一样。
+`loss` 是 $(1\times2-6)^2=(-4)^2=16$。`w.grad` 是 -16，和手推的一样。
 
 整个过程只有三步：
 
@@ -104,7 +108,7 @@ w: tensor(1., requires_grad=True)
 ```
 
 - `x.grad` 是 `None`：`x` 没有加 `requires_grad`，PyTorch 不算它的梯度
-- `w` 还是 1：`backward()` **只算梯度，不改参数**。改参数是第 44 课（四）的事
+- `w` 还是 1：`backward()` **只算梯度，不改参数**。改参数要用「新参数 = 旧参数 - 学习率 × 梯度」，这是[optimizer 与训练循环](./lesson44_4_optimizer与训练循环.md)那一页的事
 
 ### 整数不能求梯度
 
@@ -122,25 +126,45 @@ RuntimeError: Only Tensors of floating point and complex dtype can require gradi
 
 ## 3. 换成第 43 课的网络
 
-现在把第 43 课那个小网络搬过来：输入「好吃」「太慢」两个数，隐藏层 2 个神经元，输出层 1 个神经元，一共 9 个参数。全部加上 `requires_grad=True`：
+现在把第 43 课那个小网络搬过来。目的是：让 PyTorch 算出 9 个梯度，和你在《反向传播》那一页手算的 9 个梯度一个一个比。都一样，就说明 PyTorch 做的正是你手算的那件事。
+
+### 这个网络
+
+输入是一条评论的两个数：$x_1$ 是有没有「好吃」，$x_2$ 是有没有「太慢」。隐藏层 2 个神经元，算完过 ReLU；输出层 1 个神经元：
+
+| 层 | 神经元 | 权重 | 偏置 | 代码里 |
+|---|---|---|---:|---|
+| 隐藏层 | 神经元 1 | 「好吃」乘 2，「太慢」乘 -3 | 0.5 | `W1[0]`、`b1[0]` |
+| 隐藏层 | 神经元 2 | 「好吃」乘 1，「太慢」乘 1 | 0 | `W1[1]`、`b1[1]` |
+| 输出层 | 输出神经元 | $h_1$ 乘 1，$h_2$ 乘 -1 | 0.5 | `W2[0]`、`b2[0]` |
+
+一共 $4+2+2+1=9$ 个参数。这次只送一条评论「很好吃」：$x=[1,\ 0]$，真实答案 $y=1$（好评）。
+
+（就是《前向传播》《反向传播》两页用的网络和评论，这里已经写全了。）
+
+9 个参数全部加上 `requires_grad=True`：
 
 ```python
-W1 = torch.tensor([[2.0, -3.0], [1.0, 1.0]], requires_grad=True)
-b1 = torch.tensor([0.5, 0.0], requires_grad=True)
-W2 = torch.tensor([[1.0, -1.0]], requires_grad=True)
-b2 = torch.tensor([0.5], requires_grad=True)
+# ---------- 9 个参数，都要算梯度 ----------
+W1 = torch.tensor([[2.0, -3.0], [1.0, 1.0]], requires_grad=True)   # 隐藏层权重
+b1 = torch.tensor([0.5, 0.0], requires_grad=True)                  # 隐藏层偏置
+W2 = torch.tensor([[1.0, -1.0]], requires_grad=True)               # 输出层权重
+b2 = torch.tensor([0.5], requires_grad=True)                       # 输出层偏置
 
+# ---------- 一条评论：数据，不加 requires_grad ----------
 x = torch.tensor([1.0, 0.0])   # 很好吃
-y = torch.tensor([1.0])
+y = torch.tensor([1.0])        # 好评
 
-z = x @ W1.T + b1
-h = torch.relu(z)
-y_hat = h @ W2.T + b2
-loss = ((y_hat - y) ** 2).mean()
+# ---------- 前向传播 ----------
+z = x @ W1.T + b1                  # 隐藏层：z1、z2
+h = torch.relu(z)                  # ReLU
+y_hat = h @ W2.T + b2              # 输出层：预测值
+loss = ((y_hat - y) ** 2).mean()   # Loss
 
 print("loss:", loss)
 
-loss.backward()
+# ---------- 反向传播 ----------
+loss.backward()                    # 一次算出 9 个梯度
 
 print("W1.grad:")
 print(W1.grad)
@@ -149,7 +173,9 @@ print("W2.grad:", W2.grad)
 print("b2.grad:", b2.grad)
 ```
 
-前向传播的部分，和上一页用 PyTorch 写的一样，只是这次只送一条评论。`.mean()` 是取平均，这里只有一条评论，平均就是它自己。
+前向传播的部分，和上一页《Tensor》第 4 节用 PyTorch 写的一样，只是这次只送一条评论，`x` 是一维的 `[1, 0]`。算出来 $z=[2.5,\ 1]$，$h=[2.5,\ 1]$，$\hat y=1\times2.5+(-1)\times1+0.5=2$，$L=(2-1)^2=1$。
+
+`.mean()` 是取平均，这里只有一条评论，平均就是它自己。加上它，是为了和以后多条评论的写法保持一样。
 
 运行结果：
 
@@ -163,23 +189,35 @@ W2.grad: tensor([[5., 2.]])
 b2.grad: tensor([2.])
 ```
 
-`W1.grad` 第二行的 `-0.` 就是 0，是计算时带上的负号，不影响结果。
+这次 `loss` 后面是 `grad_fn=<MeanBackward0>`，因为它最后一步是 `.mean()`（Mean = 平均）。
+
+`W1.grad` 第二行的 `-0.` 就是 0。它是 $-2\times0$ 算出来的，带上了负号，不影响结果。
 
 ## 4. 和手算对照
 
-手算时，我们给 9 个参数起过名字：隐藏层神经元 1 的权重 $w_{11}, w_{12}$、偏置 $b_1$；神经元 2 的权重 $w_{21}, w_{22}$、偏置 $b_2$；输出层的权重 $v_1, v_2$、偏置 $c$。按这些名字一个一个对：
+手算时，我们给 9 个参数起过名字：隐藏层神经元 1 的权重 $w_{11}, w_{12}$、偏置 $b_1$；神经元 2 的权重 $w_{21}, w_{22}$、偏置 $b_2$；输出层的权重 $v_1, v_2$、偏置 $c$。
 
-| 参数 | 代码里 | 手算 | PyTorch |
-|---|---|---:|---:|
-| $w_{11}$ | `W1.grad[0, 0]` | 2 | 2 |
-| $w_{12}$ | `W1.grad[0, 1]` | 0 | 0 |
-| $w_{21}$ | `W1.grad[1, 0]` | -2 | -2 |
-| $w_{22}$ | `W1.grad[1, 1]` | 0 | 0 |
-| $b_1$ | `b1.grad[0]` | 2 | 2 |
-| $b_2$ | `b1.grad[1]` | -2 | -2 |
-| $v_1$ | `W2.grad[0, 0]` | 5 | 5 |
-| $v_2$ | `W2.grad[0, 1]` | 2 | 2 |
-| $c$ | `b2.grad[0]` | 2 | 2 |
+注意别和代码里的名字搞混：手算的 $b_1$、$b_2$ 是隐藏层两个神经元的偏置，在代码里是 `b1[0]`、`b1[1]`；代码里的 `b2` 是输出层的偏置，手算叫 $c$。
+
+手算是从 Loss 往回一步一步乘的（《反向传播》那一页的做法）：
+
+- Loss 对 $\hat y$：$2(\hat y-y)=2\times(2-1)=2$
+- 往回传到隐藏层：$z_1$ 这条路乘 $v_1=1$，得 2；$z_2$ 这条路乘 $v_2=-1$，得 -2。两个 $z$ 都大于 0，穿过 ReLU 乘 1，不变
+- 每个参数，再乘上它在式子里乘的那个数
+
+按名字一个一个对：
+
+| 参数 | 代码里 | 手算怎么来 | 手算 | PyTorch |
+|---|---|---|---:|---:|
+| $w_{11}$ | `W1.grad[0, 0]` | $2\times x_1=2\times1$ | 2 | 2 |
+| $w_{12}$ | `W1.grad[0, 1]` | $2\times x_2=2\times0$ | 0 | 0 |
+| $w_{21}$ | `W1.grad[1, 0]` | $-2\times x_1=-2\times1$ | -2 | -2 |
+| $w_{22}$ | `W1.grad[1, 1]` | $-2\times x_2=-2\times0$ | 0 | 0 |
+| $b_1$ | `b1.grad[0]` | $2\times1$ | 2 | 2 |
+| $b_2$ | `b1.grad[1]` | $-2\times1$ | -2 | -2 |
+| $v_1$ | `W2.grad[0, 0]` | $2\times h_1=2\times2.5$ | 5 | 5 |
+| $v_2$ | `W2.grad[0, 1]` | $2\times h_2=2\times1$ | 2 | 2 |
+| $c$ | `b2.grad[0]` | $2\times1$ | 2 | 2 |
 
 **9 个全部一样。**
 

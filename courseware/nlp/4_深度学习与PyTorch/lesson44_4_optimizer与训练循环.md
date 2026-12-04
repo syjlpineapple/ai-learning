@@ -37,16 +37,16 @@ PyTorch 提供了一个工具，专门做这件事，叫 **optimizer（优化器
 
 ## 2. 创建一个 optimizer
 
-新建 `nlp/course44/course44_4.ipynb`，还是第 15 课的例子：
+新建 `nlp/course44/course44_4.ipynb`，还是第 15 课的例子：模型 $\hat y=w\times x$，Loss $L=(\hat y-y)^2$，$x=2$，真实答案 $y=6$，$w$ 从 1 开始。正确的 $w$ 是 3，因为 $3\times2=6$。
 
 ```python
 import torch
 
-x = torch.tensor(2.0)
-y = torch.tensor(6.0)
-w = torch.tensor(1.0, requires_grad=True)
+x = torch.tensor(2.0)                      # 数据
+y = torch.tensor(6.0)                      # 真实答案
+w = torch.tensor(1.0, requires_grad=True)  # 要学的参数
 
-optimizer = torch.optim.SGD([w], lr=0.1)
+optimizer = torch.optim.SGD([w], lr=0.1)   # 交给优化器：管 w，学习率 0.1
 ```
 
 这里：
@@ -62,11 +62,11 @@ optimizer = torch.optim.SGD([w], lr=0.1)
 先算出梯度，再让优化器更新：
 
 ```python
-loss = (w * x - y) ** 2
-loss.backward()
+loss = (w * x - y) ** 2    # 前向传播，算 Loss
+loss.backward()            # 反向传播，梯度存进 w.grad
 print("更新前 w:", w.item(), "梯度:", w.grad.item())
 
-optimizer.step()
+optimizer.step()           # 用 w.grad 更新 w
 print("更新后 w:", w.item())
 ```
 
@@ -77,7 +77,9 @@ print("更新后 w:", w.item())
 更新后 w: 2.5999999046325684
 ```
 
-手算一下：
+梯度 -16，和《自动求导》那一页算的一样：$2x(wx-y)=2\times2\times(1\times2-6)=-16$。
+
+手算一下更新：
 
 $$
 1-0.1\times(-16)=2.6
@@ -118,8 +120,8 @@ zero_grad 后: None
 把五步放进一个循环，重做第 15 课的训练：
 
 ```python
-w = torch.tensor(1.0, requires_grad=True)
-optimizer = torch.optim.SGD([w], lr=0.1)
+w = torch.tensor(1.0, requires_grad=True)   # 重新创建 w，从 1 开始（上面已经把 w 改成 2.6 了）
+optimizer = torch.optim.SGD([w], lr=0.1)    # 优化器要管新的 w，也重新创建
 
 for step in range(10):
     optimizer.zero_grad()          # 1. 清空梯度
@@ -145,7 +147,9 @@ for step in range(10):
 第 10 步  Loss = 0.0000  更新后 w = 3.0000
 ```
 
-和[第 15 课](../1_数学与文本向量化/lesson15_连续训练10次.md)你自己写的结果一样：$w$ 从 1 走到 3，Loss 从 16 降到接近 0。
+注释里的 1～5，是循环里这几行的顺序：开头表里的 ①～④，前面再加一个「清空梯度」。表里的 ⑤「回到 ①，重复」，就是 `for` 循环本身。
+
+和[第 15 课](../1_数学与文本向量化/lesson15_连续训练10次.md)你自己写的结果一样：$w$ 从 1 走到正确答案 3，Loss 从 16 降到接近 0。
 
 两边比一比：
 
@@ -161,25 +165,49 @@ for step in range(10):
 
 ## 6. 训练第 43 课的网络
 
-现在换成第 43 课的网络：9 个参数，4 条评论。
+现在换成第 43 课的小网络：9 个参数，4 条评论。目的是看同样的五行循环，能不能把一个两层网络也训练出来：Loss 降下来，4 条评论的预测都靠近真实答案。
+
+### 这个网络和数据
+
+输入是一条评论的两个数：$x_1$ 是有没有「好吃」，$x_2$ 是有没有「太慢」。隐藏层 2 个神经元，算完过 ReLU；输出层 1 个神经元。下面是训练开始前的初始值：
+
+| 层 | 神经元 | 权重 | 偏置 | 代码里 |
+|---|---|---|---:|---|
+| 隐藏层 | 神经元 1 | 「好吃」乘 2，「太慢」乘 -3 | 0.5 | `W1[0]`、`b1[0]` |
+| 隐藏层 | 神经元 2 | 「好吃」乘 1，「太慢」乘 1 | 0 | `W1[1]`、`b1[1]` |
+| 输出层 | 输出神经元 | $h_1$ 乘 1，$h_2$ 乘 -1 | 0.5 | `W2[0]`、`b2[0]` |
+
+4 条评论，好评 $y=1$，差评 $y=0$：
+
+| 评论 | $x_1$（好吃） | $x_2$（太慢） | 真实答案 $y$ |
+|---|---:|---:|---:|
+| 很好吃 | 1 | 0 | 1 |
+| 太慢了 | 0 | 1 | 0 |
+| 好吃但是太慢 | 1 | 1 | 0 |
+| 一般 | 0 | 0 | 1 |
+
+（就是《前向传播》那一页作业里的网络和 4 条评论，这里已经写全了。）
 
 ```python
-W1 = torch.tensor([[2.0, -3.0], [1.0, 1.0]], requires_grad=True)
-b1 = torch.tensor([0.5, 0.0], requires_grad=True)
-W2 = torch.tensor([[1.0, -1.0]], requires_grad=True)
-b2 = torch.tensor([0.5], requires_grad=True)
+# ---------- 9 个参数（初始值） ----------
+W1 = torch.tensor([[2.0, -3.0], [1.0, 1.0]], requires_grad=True)   # 隐藏层权重
+b1 = torch.tensor([0.5, 0.0], requires_grad=True)                  # 隐藏层偏置
+W2 = torch.tensor([[1.0, -1.0]], requires_grad=True)               # 输出层权重
+b2 = torch.tensor([0.5], requires_grad=True)                       # 输出层偏置
 
+# ---------- 4 条评论和真实答案 ----------
 X = torch.tensor([
     [1.0, 0.0],   # 很好吃
     [0.0, 1.0],   # 太慢了
     [1.0, 1.0],   # 好吃但是太慢
     [0.0, 0.0],   # 一般
 ])
-y = torch.tensor([[1.0], [0.0], [0.0], [1.0]])
+y = torch.tensor([[1.0], [0.0], [0.0], [1.0]])   # 4 行 1 列，和 y_hat 一样
 
+# 4 个 Tensor 一起交给优化器，它管的就是这 9 个数
 optimizer = torch.optim.SGD([W1, b1, W2, b2], lr=0.05)
 
-for step in range(201):
+for step in range(201):                      # step 从 0 到 200，一共 201 轮
     optimizer.zero_grad()                    # 1. 清空梯度
     H = torch.relu(X @ W1.T + b1)            # 2. 前向传播
     y_hat = H @ W2.T + b2
@@ -196,8 +224,10 @@ print(y_hat)
 和第 5 节比，只改了三处：
 
 - 交给优化器的参数，从 `[w]` 变成了 `[W1, b1, W2, b2]`
-- 前向传播换成了第 43 课的网络
-- `if step % 40 == 0`：每 40 步打印一次，不然 200 行太多了。`%` 是取余数，`step` 是 0、40、80…… 时余数为 0
+- 前向传播换成了第 43 课的网络：`X @ W1.T + b1` 是隐藏层，`torch.relu` 是 ReLU，`H @ W2.T + b2` 是输出层，和《Tensor》那一页第 4 节一样
+- `if step % 40 == 0`：每 40 步打印一次，不然 200 行太多了。`%` 是取余数，`step` 是 0、40、80…… 时余数为 0。写 `range(201)` 而不是 `range(200)`，是为了让最后一个 `step` 是 200，正好打印出来
+
+循环结束后打印的 `y_hat`，是第 200 步前向传播算出的预测。
 
 运行结果：
 
@@ -215,7 +245,7 @@ tensor([[ 1.0371],
         [ 0.8742]], grad_fn=<AddBackward0>)
 ```
 
-第 0 步的 Loss 是 0.875，就是你在[前向传播](./lesson43_4_前向传播.md)那一页的作业里，用这 4 条评论手算出的平均 Loss。训练 200 步以后，降到了 0.0199。
+第 0 步还没更新过参数，用的是初始值，所以 Loss 是 0.875，就是你在[前向传播](./lesson43_4_前向传播.md)那一页的作业里，用这 4 条评论手算出的平均 Loss：4 条的预测是 2、-0.5、-1.5、1，Loss 是 1、0.25、2.25、0，平均 $(1+0.25+2.25+0)\div4=0.875$。训练 200 步以后，降到了 0.0199。
 
 | 评论 | 真实答案 | 训练前的预测 | 训练后的预测 |
 |---|---:|---:|---:|
@@ -249,14 +279,14 @@ tensor([0.7229], requires_grad=True)
 
 为什么？$w_{12}$ 是神经元 1 对「太慢」的权重：
 
-- 没有「太慢」的评论，$x_2=0$，$w_{12}$ 乘的是 0，怎么变都不影响结果，梯度是 0。你在反向传播那一页手算「很好吃」时见过
-- 有「太慢」的评论，神经元 1 的 $z_1$ 是负数，被 ReLU 关掉了，梯度也是 0。你在反向传播那一页的作业里手算「太慢了」时见过
+- 没有「太慢」的评论（「很好吃」「一般」），$x_2=0$，$w_{12}$ 乘的是 0，怎么变都不影响结果，梯度是 0。你在反向传播那一页手算「很好吃」时见过
+- 有「太慢」的评论（「太慢了」「好吃但是太慢」），神经元 1 的 $z_1$ 是负数：一开始分别是 $-3+0.5=-2.5$ 和 $2-3+0.5=-0.5$，被 ReLU 关掉了，梯度也是 0。你在反向传播那一页的作业里手算「太慢了」时见过。训练过程中这两个 $z_1$ 一直是负数，训练完「好吃但是太慢」是 $1.7453-3+0.5233\approx-0.73$
 
 两种情况梯度都是 0，所以它从来没被更新过。你在第 43 课手算发现的规律，在真实训练里出现了。
 
 ## 7. 忘了清零会怎样？
 
-把第 6 节循环里的 `optimizer.zero_grad()` 删掉，其他不变，重新创建参数再训练：
+把第 6 节循环里的 `optimizer.zero_grad()` 删掉，其他不变，重新创建参数再训练（完整代码在第 10 节作业第 3 题的参考答案里）：
 
 ```text
 第 0 步  Loss = 0.8750
@@ -269,7 +299,7 @@ tensor([0.7229], requires_grad=True)
 
 Loss 停在 0.25 左右，后来还**越来越大**。
 
-因为梯度一直在累加（上一页讲过），每一步用的都是前面所有步的梯度之和，越加越大，参数被推得来回乱跳。
+因为梯度一直在累加（上一页《梯度会累加》讲过：`backward()` 不会覆盖 `.grad`，而是把新梯度加上去），每一步用的都是前面所有步的梯度之和，越加越大，参数被推得来回乱跳。
 
 **训练循环的第一行，永远是 `optimizer.zero_grad()`。**
 
@@ -357,13 +387,14 @@ X = torch.tensor([
 y = torch.tensor([[1.0], [0.0], [0.0], [1.0]])
 
 for lr in (0.01, 0.5):
+    # 每换一个学习率，都从同样的初始值重新开始
     W1 = torch.tensor([[2.0, -3.0], [1.0, 1.0]], requires_grad=True)
     b1 = torch.tensor([0.5, 0.0], requires_grad=True)
     W2 = torch.tensor([[1.0, -1.0]], requires_grad=True)
     b2 = torch.tensor([0.5], requires_grad=True)
-    optimizer = torch.optim.SGD([W1, b1, W2, b2], lr=lr)
+    optimizer = torch.optim.SGD([W1, b1, W2, b2], lr=lr)   # 只有这里的 lr 和第 6 节不一样
 
-    for step in range(201):
+    for step in range(201):                                 # 循环里和第 6 节一样
         optimizer.zero_grad()
         H = torch.relu(X @ W1.T + b1)
         y_hat = H @ W2.T + b2
@@ -401,6 +432,8 @@ lr=0.5 第 200 步  Loss = 0.0350
 
 **第 3 题**
 
+接着第 2 题的格子运行：`X`、`y` 用的是第 2 题里定义的那 4 条评论。参数重新创建，回到初始值：
+
 ```python
 W1 = torch.tensor([[2.0, -3.0], [1.0, 1.0]], requires_grad=True)
 b1 = torch.tensor([0.5, 0.0], requires_grad=True)
@@ -409,6 +442,7 @@ b2 = torch.tensor([0.5], requires_grad=True)
 optimizer = torch.optim.SGD([W1, b1, W2, b2], lr=0.05)
 
 for step in range(201):
+    # 这里本来是 optimizer.zero_grad()，删掉了
     H = torch.relu(X @ W1.T + b1)
     y_hat = H @ W2.T + b2
     loss = ((y_hat - y) ** 2).mean()

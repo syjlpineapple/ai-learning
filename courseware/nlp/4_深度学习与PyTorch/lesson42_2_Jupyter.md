@@ -157,7 +157,9 @@ PyCharm 的 Notebook 工具栏上有重启内核（Restart Kernel）的按钮，
 
 ## 7. 画一条 Loss 曲线
 
-还记得[第 15 课](../1_数学与文本向量化/lesson15_连续训练10次.md)的训练吗？前 5 轮的损失是：
+还记得[第 15 课《让模型连续训练 10 次》](../1_数学与文本向量化/lesson15_连续训练10次.md)的训练吗？那一课让模型学「输入 `x = 2` 时，答案是 `y = 6`」：`w` 从 1 开始，每轮算一次损失 $(w\times2-6)^2$，再更新 `w`。比如第 1 轮 $w=1$，损失是 $(1\times2-6)^2=16$。
+
+前 5 轮的损失是：
 
 | 轮次 | 损失 |
 |---:|---:|
@@ -184,7 +186,9 @@ plt.show()
 
 这里：
 
-- `plt.plot(横坐标, 纵坐标)`：画折线，`marker="o"` 在每个点上画一个圆圈
+- `import matplotlib.pyplot as plt`：`pyplot` 是 matplotlib 里负责画图的那部分，大家习惯把它简写成 `plt`
+- `losses`：上面表格的第二列，5 轮的损失
+- `plt.plot(横坐标, 纵坐标)`：画折线。这里横坐标是轮次 `[1, 2, 3, 4, 5]`，纵坐标是 `losses`，两个列表一一对应：第 1 轮对 16.0，第 2 轮对 0.64，以此类推。`marker="o"` 在每个点上画一个圆圈
 - `plt.xlabel`、`plt.ylabel`：坐标轴的名字
 - `plt.show()`：把图显示出来
 
@@ -198,7 +202,7 @@ plt.show()
 |---|---|
 | 一步一步试、看中间结果 | 写好了、要反复使用的代码 |
 | 画图 | 完整的训练程序 |
-| 这个阶段的课堂作业 | 第 36 课那种「训练」「预测」分开的项目 |
+| 这个阶段的课堂作业 | 「训练」「预测」分开的项目，比如第 36 课的外卖评论分类器，`train.py` 训练并保存模型，`predict.py` 加载模型做预测 |
 
 这个阶段的作业都用 Jupyter。等第 46 课做完整的分类模型时，再把写好的代码整理成 `.py` 文件。
 
@@ -246,6 +250,8 @@ import torch
 torch.__version__
 ```
 
-确认这个 Notebook 用的是装了 PyTorch 的 `.venv`。显示出版本号就对了；如果报 `ModuleNotFoundError: No module named 'torch'`，说明这个 Notebook 用的不是项目的 `.venv`，要在 Notebook 工具栏里把解释器（内核）换成项目的 `.venv`。
+`torch.__version__` 是 PyTorch 自带的一个字符串，里面存着它的版本号。它写在格子的最后一行，所以不用 `print` 也会显示（第 5 节讲过）。
+
+这一格是为了确认这个 Notebook 用的是装了 PyTorch 的 `.venv`。显示出版本号就对了；如果报 `ModuleNotFoundError: No module named 'torch'`，说明这个 Notebook 用的不是项目的 `.venv`，要在 Notebook 工具栏里把解释器（内核）换成项目的 `.venv`。
 
 做完把小测答案和截图（Loss 曲线、PyTorch 版本号）发给我。

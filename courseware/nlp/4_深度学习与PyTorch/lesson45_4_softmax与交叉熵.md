@@ -9,6 +9,8 @@ uses: [logits, softmax, 交叉熵, nn.CrossEntropyLoss, argmax]
 
 到现在为止，我们的网络输出**一个分数**，Loss 用**平方误差**。
 
+这个网络一直是同一个：输入 2 个数（$x_1$ 有没有「好吃」，$x_2$ 有没有「太慢」，有记 1，没有记 0），隐藏层 2 个神经元，接 ReLU，输出层 1 个神经元，给出一个分数 $\hat y$。好评的答案记 $y=1$，差评记 $y=0$，Loss 是 $(\hat y-y)^2$。
+
 [前向传播](./lesson43_4_前向传播.md)那一页说过：分类问题有更合适的 Loss，到时候再学。这一页就来学它。学完以后，我们的网络就是一个真正的分类模型了。
 
 ## 1. 平方误差有什么问题？
@@ -18,6 +20,14 @@ uses: [logits, softmax, 交叉熵, nn.CrossEntropyLoss, argmax]
 | 评论 | 真实答案 | 预测 $\hat y$ | Loss $(\hat y-y)^2$ |
 |---|---:|---:|---:|
 | 很好吃 | 1（好评） | 2 | 1 |
+
+这两个数是这样来的（那一页设好的权重，这里写全了，不用回去看）：
+
+- 输入 $x=[1,\ 0]$
+- 隐藏层：神经元 1 是 $2\times1+(-3)\times0+0.5=2.5$，神经元 2 是 $1\times1+1\times0+0=1$
+- ReLU：两个数都大于 0，不变，还是 $[2.5,\ 1]$
+- 输出层：$\hat y=1\times2.5+(-1)\times1+0.5=2$
+- Loss：$(2-1)^2=1$
 
 预测是 2，比 1 还大，说明模型**非常确定**这是好评。它判断对了。
 
@@ -62,6 +72,8 @@ $$
 P(\text{第 }i\text{ 类})=\frac{e^{z_i}}{e^{z_1}+e^{z_2}+\cdots}
 $$
 
+这里 $z_1,\ z_2,\ \ldots$ 是每一类的分数（logits），$z_i$ 是第 $i$ 类的分数，$e\approx2.718$。
+
 意思是：每个分数先取 $e$ 的次方，再除以它们的总和。
 
 ### 手算一次
@@ -94,11 +106,11 @@ $$
 import torch
 import torch.nn as nn
 
-logits = torch.tensor([2.0, 0.5])
-probs = torch.softmax(logits, dim=0)
+logits = torch.tensor([2.0, 0.5])         # 差评分数 2.0，好评分数 0.5
+probs = torch.softmax(logits, dim=0)      # 手算的三步（取 e 的次方、求和、各自相除）一次做完
 
 print("probs:", probs)
-print("和:", probs.sum())
+print("和:", probs.sum())                 # 检查两个概率加起来是不是 1
 ```
 
 运行结果：
@@ -120,11 +132,31 @@ softmax 的三个特点：
 
 两类的时候，softmax 和 Sigmoid 其实是一回事。
 
-在[从逻辑回归到神经元](./lesson43_1_从逻辑回归到神经元.md)那一页，「很好吃」的分数是 2.5，Sigmoid 给出的好评概率是 0.924。如果差评分数是 0、好评分数是 2.5：
+在[从逻辑回归到神经元](./lesson43_1_从逻辑回归到神经元.md)那一页，只有一个神经元，它给「很好吃」算出一个分数 $z=2\times1+(-3)\times0+0.5=2.5$，再用 Sigmoid $\dfrac{1}{1+e^{-z}}$ 变成好评概率 0.924。那时只有**一个**分数，代表好评。
+
+现在要两个分数。想比较两种算法，就让 softmax 的情况和那时一样：差评分数定成 0（相当于没有），好评分数还是 2.5。按 softmax 公式算好评的概率：
+
+**第一步：代入公式**
+
+$$
+P(\text{好评})=\frac{e^{2.5}}{e^{0}+e^{2.5}}=\frac{e^{2.5}}{1+e^{2.5}}
+$$
+
+（$e^0=1$，任何数的 0 次方都是 1。）
+
+**第二步：分子分母同时除以 $e^{2.5}$**
+
+$$
+P(\text{好评})=\frac{1}{e^{-2.5}+1}=\frac{1}{1+e^{-2.5}}
+$$
+
+（$1\div e^{2.5}=e^{-2.5}$。）
+
+这正好是 Sigmoid 的公式，$z=2.5$。所以两种算法应该得到同一个数。用代码对一下：
 
 ```python
-print(torch.softmax(torch.tensor([0.0, 2.5]), dim=0))
-print(torch.sigmoid(torch.tensor(2.5)))
+print(torch.softmax(torch.tensor([0.0, 2.5]), dim=0))   # 两个分数：差评 0，好评 2.5
+print(torch.sigmoid(torch.tensor(2.5)))                 # 一个分数 2.5，直接用 Sigmoid
 ```
 
 运行结果：
@@ -155,6 +187,8 @@ $\log$ 是对数（这里是以 $e$ 为底的自然对数）。你不用会算�
 | 0.1 | 2.303 | 0.81 |
 | 0.01 | 4.605 | 0.98 |
 
+拿第一行看怎么算：正确类别的概率 $p=0.9$，交叉熵是 $-\log(0.9)\approx-(-0.105)=0.105$；平方误差是拿概率去凑 1，$(1-0.9)^2=0.01$。对数的值可以用 `math.log(0.9)` 算出来。
+
 规律：
 
 - $p$ 接近 1（判断对了、很有把握），Loss 接近 0
@@ -163,7 +197,7 @@ $\log$ 是对数（这里是以 $e$ 为底的自然对数）。你不用会算�
 
 所以交叉熵会逼着模型「对就要对得有把握，错了要付出很大代价」。这个 Loss 叫**交叉熵**（Cross Entropy）。
 
-第 28 课 sklearn 的逻辑回归，在内部用的也是这个 Loss（再加上第 31 课学的正则化）。
+你在[第一个文本分类模型](../2_传统机器学习/lesson28_第一个文本分类模型.md)里用过 sklearn 的 `LogisticRegression`，它在内部用的也是这个 Loss，再加上[正则化](../2_传统机器学习/lesson31_正则化.md)那一页学的惩罚项（权重越大，罚得越多，用来防止过拟合）。
 
 ## 5. 一次算一批
 
@@ -175,9 +209,9 @@ logits = torch.tensor([
     [0.0, 1.0],    # 第 2 条
     [1.0, 3.0],    # 第 3 条
 ])
-labels = torch.tensor([0, 1, 0])
+labels = torch.tensor([0, 1, 0])   # 每条的正确类别：差评、好评、差评
 
-probs = torch.softmax(logits, dim=1)
+probs = torch.softmax(logits, dim=1)   # 每一行各自做 softmax，形状还是 3 行 2 列
 print("probs:")
 print(probs)
 ```
@@ -199,13 +233,21 @@ tensor([[0.8176, 0.1824],
 取出每条评论**正确类别**的概率，算交叉熵：
 
 ```python
+# probs[行, 列]：第几条评论、第几类的概率
+# 第 1 条正确类别是 0 → probs[0, 0]；第 2 条是 1 → probs[1, 1]；第 3 条是 0 → probs[2, 0]
 p_correct = torch.tensor([probs[0, 0], probs[1, 1], probs[2, 0]])
 print("正确类别的概率:", p_correct)
 
-manual = -torch.log(p_correct)
+manual = -torch.log(p_correct)    # 每个概率各自算 -log，得到每条的 Loss
 print("每条的 Loss:", manual)
-print("手算平均:", manual.mean())
+print("手算平均:", manual.mean())  # 3 条的 Loss 取平均
 ```
+
+这里：
+
+- `probs[0, 0]`：逗号前是行号，逗号后是列号，都从 0 开始数。行是第几条评论，列是第几类。每条评论要取哪一列，看 `labels` 里它的正确类别编号：`labels` 是 `[0, 1, 0]`，所以三条分别取第 0、1、0 列
+- `torch.log`：对每个数取自然对数，前面加负号就是交叉熵 $-\log(p)$。比如第 1 条：$-\log(0.8176)\approx0.2014$
+- `manual.mean()`：3 条的平均，$(0.2014+0.3133+2.1269)\div3\approx0.8805$
 
 运行结果：
 
@@ -226,8 +268,8 @@ print("手算平均:", manual.mean())
 PyTorch 把上面这些步骤做成了一个现成的 Loss：
 
 ```python
-loss_fn = nn.CrossEntropyLoss()
-print("CrossEntropyLoss:", loss_fn(logits, labels))
+loss_fn = nn.CrossEntropyLoss()                     # 先创建 Loss，后面像函数一样调用
+print("CrossEntropyLoss:", loss_fn(logits, labels))  # 交给它的是 softmax 之前的 logits
 ```
 
 运行结果：
@@ -272,7 +314,7 @@ RuntimeError: expected target dtype to be Long or Byte, but got Float
 
 正确类别必须是**整数**（Long 就是 `int64`）。写成 `torch.tensor([0, 1, 0])` 就对了。
 
-这和 Tensor 那一页说的正好相反：参数和输入要写小数，**类别编号要写整数**。
+这和 [Tensor](./lesson44_1_Tensor.md) 那一页说的正好相反：那一页说输入和参数都要写成小数（`1.0`、`0.0`），因为参数要一点一点地调；而**类别编号是用来「取第几列」的，所以要写整数**。
 
 ### 错误 2：自己先做了 softmax
 
@@ -290,59 +332,81 @@ tensor(0.6862)
 
 因为 `nn.CrossEntropyLoss` 里面**已经做了一次 softmax**，你再做一次，就做了两次，结果就错了。
 
+拿第 1 条看：第一次 softmax 得到 $[0.8176,\ 0.1824]$。`nn.CrossEntropyLoss` 把它当成分数，再做一次 softmax，变成大约 $[0.6537,\ 0.3463]$。正确类别的概率从 0.818 被压成了 0.654，Loss 也就不对了。
+
 **记住：交给 `nn.CrossEntropyLoss` 的，是模型直接输出的 logits，不要自己先 softmax。** softmax 只在你想看概率的时候用。
 
 ## 7. 用交叉熵训练我们的网络
 
-把第 43 课的网络改成输出 2 个分数，用交叉熵训练。隐藏层用 4 个神经元，权重用随机的初始值：
+把开头说的那个网络改成输出 2 个分数，用交叉熵训练。隐藏层用 4 个神经元，权重用随机的初始值。
+
+数据还是那 4 条评论：
+
+| 评论 | $x_1$（好吃） | $x_2$（太慢） | 正确类别 |
+|---|---:|---:|---:|
+| 很好吃 | 1 | 0 | 1（好评） |
+| 太慢了 | 0 | 1 | 0（差评） |
+| 好吃但是太慢 | 1 | 1 | 0（差评） |
+| 一般 | 0 | 0 | 1（好评） |
+
+「一般」算好评，是前向传播那一页作业里定的，后面几页一直沿用。
+
+`ReviewNet` 就是 [nn.Module](./lesson45_3_nnModule.md) 那一页写的、可以设置大小的版本（三个参数：输入几个数、隐藏层几个神经元、输出几个分数），这里原样写全了：
 
 ```python
+# ---------- 模型：和 nn.Module 那一页的 ReviewNet 一样 ----------
 class ReviewNet(nn.Module):
     def __init__(self, n_input, n_hidden, n_output):
         super().__init__()
-        self.hidden = nn.Linear(n_input, n_hidden)
-        self.output = nn.Linear(n_hidden, n_output)
+        self.hidden = nn.Linear(n_input, n_hidden)    # 隐藏层：n_input 个数进，n_hidden 个数出
+        self.output = nn.Linear(n_hidden, n_output)   # 输出层：n_hidden 个数进，n_output 个分数出
 
     def forward(self, x):
-        h = torch.relu(self.hidden(x))
-        return self.output(h)
+        h = torch.relu(self.hidden(x))                # 隐藏层算完，过 ReLU
+        return self.output(h)                         # 输出层给出每一类的分数（logits）
 
 
+# ---------- 数据：4 条评论 ----------
 X = torch.tensor([
     [1.0, 0.0],   # 很好吃
     [0.0, 1.0],   # 太慢了
     [1.0, 1.0],   # 好吃但是太慢
     [0.0, 0.0],   # 一般
 ])
-labels = torch.tensor([1, 0, 0, 1])
+labels = torch.tensor([1, 0, 0, 1])   # 正确类别编号，整数：好评、差评、差评、好评
 
-torch.manual_seed(0)
-model = ReviewNet(2, 4, 2)
+# ---------- 准备训练 ----------
+torch.manual_seed(0)                  # 固定随机数，初始权重每次都一样
+model = ReviewNet(2, 4, 2)            # 2 个输入，隐藏层 4 个神经元，2 个分数（差评、好评）
 optimizer = torch.optim.SGD(model.parameters(), lr=0.5)
 loss_fn = nn.CrossEntropyLoss()
 
+# ---------- 训练循环：固定的五行 ----------
 for step in range(201):
-    optimizer.zero_grad()
-    logits = model(X)
-    loss = loss_fn(logits, labels)
-    loss.backward()
-    optimizer.step()
+    optimizer.zero_grad()             # 清空上一步的梯度
+    logits = model(X)                 # 前向传播：4 行 2 列的分数
+    loss = loss_fn(logits, labels)    # 交叉熵，直接交 logits，不先 softmax
+    loss.backward()                   # 反向传播，算出每个参数的梯度
+    optimizer.step()                  # 更新参数
     if step % 40 == 0:
         print(f"第 {step} 步  Loss = {loss.item():.4f}")
 
+# ---------- 训练完，看结果 ----------
 logits = model(X)
 print("概率:")
-print(torch.softmax(logits, dim=1))
-print("预测:", logits.argmax(dim=1))
+print(torch.softmax(logits, dim=1))   # 想看概率，才自己做 softmax
+print("预测:", logits.argmax(dim=1))  # 每行分数大的那一类
 ```
 
-和上一页比，只改了三处：
+和上一页 [nn.Module](./lesson45_3_nnModule.md) 的训练比，最主要的是这三处：
 
 | 上一页 | 这一页 |
 |---|---|
-| `ReviewNet(2, 2, 1)`，输出 1 个分数 | `ReviewNet(2, 4, 2)`，输出 2 个分数 |
+| `ReviewNet(2, 2, 1)`，2 个输入、2 个隐藏神经元，输出 1 个分数 | `ReviewNet(2, 4, 2)`，输出 2 个分数 |
 | 答案 `y = [[1.0], [0.0], [0.0], [1.0]]` | 类别编号 `labels = [1, 0, 0, 1]`，整数 |
 | `((y_hat - y) ** 2).mean()` | `loss_fn(logits, labels)` |
+
+另外两处小的不同：上一页把权重手动设成了前向传播那一页的那组数，这一页用随机初始值；学习率从 0.05 改成了 0.5。
 
 `torch.manual_seed(0)` 是固定随机数，让你运行的结果和这里一样。
 
@@ -363,7 +427,9 @@ tensor([[0.0025, 0.9975],
 预测: tensor([1, 0, 0, 1])
 ```
 
-四条全部判对，而且每条正确类别的概率都在 0.99 以上。
+四条全部判对，而且每条正确类别的概率都在 0.99 以上。比如第 1 条「很好吃」正确类别是 1（好评），看第一行的第二个数：0.9975。
+
+概率后面的 `grad_fn=<SoftmaxBackward0>` 是 PyTorch 记下的「这个结果最后一步是 softmax」，就是[梯度会累加](./lesson44_3_梯度会累加.md)那一页讲的计算图里的记录，不影响看数。
 
 ## 8. 小测
 

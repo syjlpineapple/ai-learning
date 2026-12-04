@@ -7,7 +7,7 @@ uses: [Embedding, one-hot, 查表, nn.Embedding, "(batch, 句子长度, 向量�
 
 # 第 46 课（一）：Embedding
 
-上一课最后的结论是：输入还是人定规则的 TF-IDF，网络再深，帮助也有限。
+上一课[《第一个神经网络分类器》](./lesson45_5_第一个神经网络分类器.md)最后的结论是：输入还是人定规则的 TF-IDF，网络再深，帮助也有限。那一页用 TF-IDF 把每条评论变成 3000 个数，一层 `nn.Linear` 和加了隐藏层的网络，测试集准确率都在 88% 左右。TF-IDF 里每个词的数是按公式算的，「续航很差」和「电池不耐用」意思一样，在 TF-IDF 里却毫无关系，网络再深也学不出来。
 
 这一课换掉 TF-IDF，**让模型自己学每个字的向量**。
 
@@ -66,13 +66,27 @@ $$
 
 **第三步：one-hot 乘 $E$。**
 
-「慢」的 one-hot 是 $[0, 0, 0, 1]$。乘以 $E$，按矩阵乘法，每一列都是 $0\times\cdots+0\times\cdots+0\times\cdots+1\times\cdots$：
+「慢」的 one-hot 是 $[0, 0, 0, 1]$。一行 4 个数乘一个 4 行 2 列的矩阵，结果是 2 个数：one-hot 和 $E$ 的**每一列**做点积。
+
+第一列是 $[0.5,\ 0.2,\ -0.3,\ -1.0]$：
+
+$$
+0\times0.5+0\times0.2+0\times(-0.3)+1\times(-1.0)=-1.0
+$$
+
+第二列是 $[1.0,\ 0.8,\ 0.1,\ -0.5]$：
+
+$$
+0\times1.0+0\times0.8+0\times0.1+1\times(-0.5)=-0.5
+$$
+
+合起来：
 
 $$
 [0,\ 0,\ 0,\ 1]\ E=[\,-1.0,\ -0.5\,]
 $$
 
-结果正好是 $E$ 的**第 3 行**。
+结果正好是 $E$ 的**第 3 行**（从 0 开始数，「好」是第 0 行，「慢」是第 3 行）。
 
 前面三个位置都是 0，乘出来也是 0；只有第 3 个位置是 1，把第 3 行原样留了下来。
 
@@ -80,12 +94,18 @@ $$
 
 既然结果就是「第几个字，取第几行」，那根本不用做乘法，**直接去表里取那一行**就行了。
 
-新建 `nlp/course46/course46_1.ipynb`，验证一下：
+新建 `nlp/course46/course46_1.ipynb`，用代码验证一下：拿「慢」这个字，**分别用两种算法**求它的向量。
+
+- **算法 A**：第 3 节的办法，one-hot 乘 $E$
+- **算法 B**：直接取 $E$ 的第 3 行
+
+两个结果一样，就说明查表可以代替乘法。
 
 ```python
 import torch
 import torch.nn as nn
 
+# 第 3 节的矩阵 E：4 个字，每个字一行，每行 2 个数
 E = torch.tensor([
     [0.5, 1.0],    # 0 好
     [0.2, 0.8],    # 1 吃
@@ -93,9 +113,9 @@ E = torch.tensor([
     [-1.0, -0.5],  # 3 慢
 ])
 
-slow = torch.tensor([0.0, 0.0, 0.0, 1.0])
-print("one-hot @ E:", slow @ E)
-print("E[3]:", E[3])
+slow = torch.tensor([0.0, 0.0, 0.0, 1.0])   # 「慢」的 one-hot：编号 3 的位置是 1
+print("one-hot @ E:", slow @ E)              # 算法 A：one-hot 乘 E
+print("E[3]:", E[3])                         # 算法 B：直接取第 3 行
 ```
 
 运行结果：
@@ -104,6 +124,11 @@ print("E[3]:", E[3])
 one-hot @ E: tensor([-1.0000, -0.5000])
 E[3]: tensor([-1.0000, -0.5000])
 ```
+
+一行一行看：
+
+- `slow @ E`：形状 `(4,)` 乘 `(4, 2)`，`slow` 和 `E` 的每一列做点积，得到 2 个数。就是第 3 节手算的那两步
+- `E[3]`：二维 Tensor 只写一个下标，取的是一整行。这里取第 3 行
 
 一模一样。
 
@@ -116,9 +141,9 @@ E[3]: tensor([-1.0000, -0.5000])
 PyTorch 把这张表做成了现成的层，叫 `nn.Embedding`：
 
 ```python
-embedding = nn.Embedding(4, 2)
+embedding = nn.Embedding(4, 2)   # 词表 4 个字，每个字 2 个数
 print(embedding)
-print(embedding.weight)
+print(embedding.weight)          # 那张表，一开始是随机数
 print("weight.shape:", embedding.weight.shape)
 ```
 
@@ -143,8 +168,8 @@ weight.shape: torch.Size([4, 2])
 把表换成第 3 节的那组数，再查「慢」：
 
 ```python
-embedding.weight = nn.Parameter(E.clone())
-print("embedding([3]):", embedding(torch.tensor([3])))
+embedding.weight = nn.Parameter(E.clone())   # 把表换成第 4 节的 E
+print("embedding([3]):", embedding(torch.tensor([3])))   # 查编号 3，也就是「慢」
 ```
 
 运行结果：
@@ -153,9 +178,16 @@ print("embedding([3]):", embedding(torch.tensor([3])))
 embedding([3]): tensor([[-1.0000, -0.5000]], grad_fn=<EmbeddingBackward0>)
 ```
 
-`E.clone()` 是复制一份，免得以后改这张表时，把上面的 `E` 也改了。
+查出来的就是 `E` 的第 3 行 $[-1.0,\ -0.5]$，和第 4 节两种算法的结果一样。
 
-注意：交给 `nn.Embedding` 的是**编号**，是整数。这和类别编号一样，不能写成小数。
+一行一行看：
+
+- `nn.Parameter(...)`：和[《nn.Linear》](./lesson45_1_nnLinear.md)那一页手动设权重一样，层的权重必须是 Parameter（打上了「这是参数」标记的 Tensor），所以要把普通 Tensor 包一下再赋值
+- `E.clone()` 是复制一份，免得以后改这张表时，把上面的 `E` 也改了
+- `torch.tensor([3])`：传进去的是一个**列表** `[3]`，表示「1 个编号」。所以结果有两层方括号，形状是 `(1, 2)`：1 个字，每个字 2 个数
+- `grad_fn=<EmbeddingBackward0>`：这个结果是从参数算出来的，PyTorch 记下了它是怎么来的，以后能反向传播（[《自动求导》](./lesson44_2_自动求导.md)那一页讲过 `grad_fn`）
+
+注意：交给 `nn.Embedding` 的是**编号**，是整数。这和[《softmax 与交叉熵》](./lesson45_4_softmax与交叉熵.md)那一页的类别编号一样：编号是用来「取第几行」的，不能写成小数。
 
 ## 6. 一句话、一批话
 
@@ -165,7 +197,7 @@ embedding([3]): tensor([[-1.0000, -0.5000]], grad_fn=<EmbeddingBackward0>)
 
 ```python
 ids = torch.tensor([2, 3])          # 太 慢
-out = embedding(ids)
+out = embedding(ids)                # 每个编号查出表里的一行
 print("ids.shape:", ids.shape)
 print("out.shape:", out.shape)
 print(out)
@@ -192,7 +224,7 @@ batch = torch.tensor([
     [2, 3],   # 太 慢
     [3, 3],   # 慢 慢
 ])
-out = embedding(batch)
+out = embedding(batch)   # 矩阵里的每个编号，都换成它那一行的 2 个数
 print("batch.shape:", batch.shape)
 print("out.shape:", out.shape)
 print(out)
@@ -227,13 +259,26 @@ tensor([[[ 0.5000,  1.0000],
 
 `embedding.weight` 是参数，所以它和其他参数一样，能算梯度、能被优化器更新。
 
-看一个简单的例子：把「太慢」两个字的向量取出来，全部加起来当 Loss，看梯度落在哪里：
+我们想看的是：用一句话算一次梯度，**表里哪几行会有梯度**。
+
+为了简单，不用真的 Loss：把「太慢」两个字的向量取出来，4 个数全部加起来当 Loss。它只是一个能 `backward()` 的数，方便看梯度落在哪里。
+
+先手算。表在第 5 节已经换成了 `E`，「太」是第 2 行 $[-0.3,\ 0.1]$，「慢」是第 3 行 $[-1.0,\ -0.5]$：
+
+$$
+\text{loss}=E_{2,0}+E_{2,1}+E_{3,0}+E_{3,1}=(-0.3)+0.1+(-1.0)+(-0.5)
+$$
+
+- 第 2 行、第 3 行的 4 个数，每个在式子里都是「乘 1」，所以梯度都是 1
+- 第 0 行、第 1 行的数根本没出现在式子里，它们怎么变，loss 都不变，所以梯度是 0
+
+再用代码验证：
 
 ```python
-out = embedding(torch.tensor([2, 3]))
-loss = out.sum()
-loss.backward()
-print(embedding.weight.grad)
+out = embedding(torch.tensor([2, 3]))   # 查「太」「慢」两行，形状 (2, 2)
+loss = out.sum()                        # 4 个数加起来，当成 Loss
+loss.backward()                         # 反向传播，梯度存进 embedding.weight.grad
+print(embedding.weight.grad)            # 和表一样大，(4, 2)，每个数一个梯度
 ```
 
 运行结果：
@@ -245,9 +290,9 @@ tensor([[0., 0.],
         [1., 1.]])
 ```
 
-**只有第 2 行（太）和第 3 行（慢）有梯度，第 0 行（好）、第 1 行（吃）是 0。**
+**只有第 2 行（太）和第 3 行（慢）有梯度，第 0 行（好）、第 1 行（吃）是 0。** 和手算一样。
 
-这和你在反向传播那一页发现的规律一样：评论里没出现的词，它的权重和这次的错误没有关系，梯度是 0，这次不用调。
+这和你在[《反向传播》](./lesson43_5_反向传播.md)那一页发现的规律一样。那一页的评论里没有「太慢」，「太慢」的输入 $x_2=0$，所以「太慢」的两个权重梯度是 0。结论是：评论里没出现的词，它的权重和这次的错误没有关系，梯度是 0，这次不用调。
 
 所以训练时，每条评论只会调整**这条评论里出现过的那些字**的向量。一个字在训练数据里出现得越多，它的向量被调整的次数就越多，学得也越好。
 
