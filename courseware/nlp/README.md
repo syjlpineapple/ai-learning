@@ -161,8 +161,8 @@ nlp/
 |---|---|---|---|
 | 第 49 课 | [注意力的直觉](5_Transformer与预训练模型/lesson49_注意力的直觉.md) | 读一句话时，每个词该看哪里 | ✅ 有课文 |
 | 第 50 课 | [Self-Attention](5_Transformer与预训练模型/lesson50_SelfAttention.md) | Q、K、V 拆开讲，用小数字手算一次 | ✅ 有课文 |
-| 第 51 课 | 多头注意力与位置编码 | 同时从几个角度看；词的顺序怎么告诉模型 | 编写中 |
-| 第 52 课 | Transformer 架构 | Encoder 与 Decoder | 编写中 |
+| 第 51 课 | [多头注意力与位置编码](5_Transformer与预训练模型/lesson51_多头注意力与位置编码.md) | 同时从几个角度看；词的顺序怎么告诉模型 | ✅ 有课文 |
+| 第 52 课 | [Transformer 架构](5_Transformer与预训练模型/lesson52_Transformer架构.md) | Encoder 与 Decoder | ✅ 有课文 |
 | 第 53 课 | Tokenizer | 子词切分，和 46-2 按字切、bge 的切法对比 | 编写中 |
 | 第 54 课 | BERT | 预训练在学什么；和 Word2Vec 的静态词向量有什么不同 | 编写中 |
 | 第 55 课 | GPT 系列 | 和 BERT 的区别，接上 AI 应用开发 | 编写中 |

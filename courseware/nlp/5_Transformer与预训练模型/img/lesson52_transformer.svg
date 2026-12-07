@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="590" viewBox="0 0 980 590" role="img" aria-labelledby="title desc">
+  <title id="title">Transformer Encoder Decoder 数据流</title>
+  <desc id="desc">源序列经过 Encoder 得到 memory；目标前缀依次经过因果自注意力、交叉注意力和前馈网络，得到词表分数。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#52616b"/></marker>
+    <style>
+      .bg{fill:#f8fafc;stroke:#d9e2ec;stroke-width:2}.enc{fill:#e8f0fe;stroke:#376bb3;stroke-width:2}.dec{fill:#fff3d9;stroke:#d89120;stroke-width:2}.out{fill:#eaf8f1;stroke:#23835a;stroke-width:2}.arrow{stroke:#52616b;stroke-width:2.3;fill:none;marker-end:url(#arrow)}text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#203040}.title{font-size:21px;font-weight:600}.label{font-size:17px;font-weight:600}.small{font-size:14px;fill:#52616b}
+    </style>
+  </defs>
+  <rect class="bg" x="10" y="10" width="960" height="570" rx="18"/>
+  <text x="36" y="43" class="title">原始 Transformer：Encoder 读源序列，Decoder 生成目标序列</text>
+  <text x="100" y="80" class="label">源序列一侧</text><text x="660" y="80" class="label">目标序列一侧</text>
+  <rect class="enc" x="75" y="105" width="220" height="54" rx="10"/><text x="185" y="129" text-anchor="middle" class="label">源 token ID</text><text x="185" y="149" text-anchor="middle" class="small">(N, S)</text>
+  <rect class="enc" x="75" y="195" width="220" height="64" rx="10"/><text x="185" y="220" text-anchor="middle" class="label">Embedding + 位置编码</text><text x="185" y="243" text-anchor="middle" class="small">Z_src: (N, S, E)</text>
+  <rect class="enc" x="55" y="302" width="260" height="132" rx="13"/><text x="185" y="332" text-anchor="middle" class="label">Encoder layer × N</text><text x="185" y="361" text-anchor="middle" class="small">多头 Self-Attention</text><text x="185" y="384" text-anchor="middle" class="small">Add &amp; Norm + FFN</text><text x="185" y="412" text-anchor="middle" class="small">输出仍是 (N, S, E)</text>
+  <rect class="out" x="75" y="470" width="220" height="60" rx="10"/><text x="185" y="496" text-anchor="middle" class="label">memory</text><text x="185" y="518" text-anchor="middle" class="small">每个源位置一个向量</text>
+  <path class="arrow" d="M185 160 L185 193"/><path class="arrow" d="M185 260 L185 300"/><path class="arrow" d="M185 435 L185 468"/>
+
+  <rect class="dec" x="650" y="105" width="220" height="54" rx="10"/><text x="760" y="129" text-anchor="middle" class="label">目标前缀 token ID</text><text x="760" y="149" text-anchor="middle" class="small">(N, T)</text>
+  <rect class="dec" x="650" y="195" width="220" height="64" rx="10"/><text x="760" y="220" text-anchor="middle" class="label">Embedding + 位置编码</text><text x="760" y="243" text-anchor="middle" class="small">Z_tgt: (N, T, E)</text>
+  <rect class="dec" x="620" y="302" width="280" height="132" rx="13"/><text x="760" y="327" text-anchor="middle" class="label">Decoder layer × N</text><text x="760" y="353" text-anchor="middle" class="small">Masked Self-Attention</text><text x="760" y="377" text-anchor="middle" class="small">Cross-Attention：查 memory</text><text x="760" y="401" text-anchor="middle" class="small">Add &amp; Norm + FFN，(N, T, E)</text>
+  <rect class="out" x="650" y="470" width="220" height="60" rx="10"/><text x="760" y="496" text-anchor="middle" class="label">Linear + softmax</text><text x="760" y="518" text-anchor="middle" class="small">每个位置的词表概率</text>
+  <path class="arrow" d="M760 160 L760 193"/><path class="arrow" d="M760 260 L760 300"/><path class="arrow" d="M760 435 L760 468"/>
+  <path class="arrow" d="M295 500 C455 500 475 394 618 374"/><text x="420" y="451" class="small">K、V 来自 memory</text>
+  <path class="arrow" d="M620 355 C525 355 485 355 316 355"/><text x="435" y="340" class="small">Decoder 的 Q 查询源序列</text>
+</svg>
