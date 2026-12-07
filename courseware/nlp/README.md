@@ -161,10 +161,17 @@ nlp/
 |---|---|---|---|
 | 第 49 课 | [注意力的直觉](5_Transformer与预训练模型/lesson49_注意力的直觉.md) | 读一句话时，每个词该看哪里 | ✅ 有课文 |
 | 第 50 课 | [Self-Attention](5_Transformer与预训练模型/lesson50_SelfAttention.md) | Q、K、V 拆开讲，用小数字手算一次 | ✅ 有课文 |
-| 第 51 课 | [多头注意力与位置编码](5_Transformer与预训练模型/lesson51_多头注意力与位置编码.md) | 同时从几个角度看；词的顺序怎么告诉模型 | ✅ 有课文 |
-| 第 52 课 | [Transformer 架构](5_Transformer与预训练模型/lesson52_Transformer架构.md) | Encoder 与 Decoder | ✅ 有课文 |
-| 第 53 课 | Tokenizer | 子词切分，和 46-2 按字切、bge 的切法对比 | 编写中 |
-| 第 54 课 | BERT | 预训练在学什么；和 Word2Vec 的静态词向量有什么不同 | 编写中 |
+| 第 51 课（一） | [多头注意力](5_Transformer与预训练模型/lesson51_1_多头注意力.md) | 把单头分成多个子空间，再拼接混合 | ✅ 有课文 |
+| 第 51 课（二） | [位置编码](5_Transformer与预训练模型/lesson51_2_位置编码.md) | 把位置线索加进 token 向量 | ✅ 有课文 |
+| 第 52 课（一） | [Encoder](5_Transformer与预训练模型/lesson52_1_Encoder.md) | Self-Attention、残差、LayerNorm、FFN 如何组成编码器 | ✅ 有课文 |
+| 第 52 课（二） | [Decoder 与因果掩码](5_Transformer与预训练模型/lesson52_2_Decoder与因果掩码.md) | 不能偷看未来；怎样通过 cross-attention 查询源序列 | ✅ 有课文 |
+| 第 52 课（三） | [Transformer 完整数据流](5_Transformer与预训练模型/lesson52_3_Transformer完整数据流.md) | 把 Encoder、Decoder 与词表输出串起来 | ✅ 有课文 |
+| 第 53 课（一） | [为什么不能只按字切](5_Transformer与预训练模型/lesson53_1_为什么不能只按字切.md) | 自建中文基线的边界；词表、ID 与 Embedding 必须配套 | ✅ 有课文 |
+| 第 53 课（二） | [BPE 与子词切分](5_Transformer与预训练模型/lesson53_2_BPE与子词切分.md) | 合并规则怎样从训练语料学出，又怎样用于编码 | ✅ 有课文 |
+| 第 53 课（三） | [用 Hugging Face Tokenizer 查看输入输出](5_Transformer与预训练模型/lesson53_3_用HuggingFaceTokenizer查看输入输出.md) | 离线检查 BGE 的 WordPiece 切分、ID、补齐与 mask | ✅ 有课文 |
+| 第 54 课（一） | [BERT 是什么与上下文化表示](5_Transformer与预训练模型/lesson54_1_BERT是什么与上下文化表示.md) | 理解 BERT Encoder 如何让 token 表示随上下文变化；离线查看 BGE 输出 | ✅ 有课文 |
+| 第 54 课（二） | [BERT 预训练原理](5_Transformer与预训练模型/lesson54_2_BERT预训练原理.md) | 区分 MLM、原始 NSP、预训练与微调，并认识它们的边界 | ✅ 有课文 |
+| 第 54 课（三） | [从 BERT 表示到文本分类](5_Transformer与预训练模型/lesson54_3_从BERT表示到文本分类.md) | 把 CLS 表示接到分类头，理解 logits、标签与微调的关系 | ✅ 有课文 |
 | 第 55 课 | GPT 系列 | 和 BERT 的区别，接上 AI 应用开发 | 编写中 |
 | 第 56 课 | Hugging Face 入门 | 加载模型和分词器 | 编写中 |
 | 第 57 课 | 微调（一） | 准备数据集 | 编写中 |
