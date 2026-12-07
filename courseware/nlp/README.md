@@ -172,10 +172,18 @@ nlp/
 | 第 54 课（一） | [BERT 是什么与上下文化表示](5_Transformer与预训练模型/lesson54_1_BERT是什么与上下文化表示.md) | 理解 BERT Encoder 如何让 token 表示随上下文变化；离线查看 BGE 输出 | ✅ 有课文 |
 | 第 54 课（二） | [BERT 预训练原理](5_Transformer与预训练模型/lesson54_2_BERT预训练原理.md) | 区分 MLM、原始 NSP、预训练与微调，并认识它们的边界 | ✅ 有课文 |
 | 第 54 课（三） | [从 BERT 表示到文本分类](5_Transformer与预训练模型/lesson54_3_从BERT表示到文本分类.md) | 把 CLS 表示接到分类头，理解 logits、标签与微调的关系 | ✅ 有课文 |
-| 第 55 课 | GPT 系列 | 和 BERT 的区别，接上 AI 应用开发 | 编写中 |
-| 第 56 课 | Hugging Face 入门 | 加载模型和分词器 | 编写中 |
-| 第 57 课 | 微调（一） | 准备数据集 | 编写中 |
-| 第 58 课 | 微调（二） | 训练与评估<br>（这台电脑没有 NVIDIA 显卡：用小模型在 CPU 上跑，或借云端 GPU，到时实测） | 编写中 |
+| 第 55 课（一） | [BERT 与 GPT 的任务边界](5_Transformer与预训练模型/lesson55_1_BERT与GPT的任务边界.md) | 从上下文可见性和输出接口区分 Encoder 与自回归生成 | ✅ 有课文 |
+| 第 55 课（二） | [逐 token 生成机制](5_Transformer与预训练模型/lesson55_2_逐token生成机制.md) | 用固定 logits 验证贪心、temperature 与 top-k，不伪造 GPT 输出 | ✅ 有课文 |
+| 第 55 课（三） | [分类、检索、生成的模型选择](5_Transformer与预训练模型/lesson55_3_分类检索生成的模型选择.md) | 按输出对象、指标和失败代价选择模型接口 | ✅ 有课文 |
+| 第 56 课（一） | [配置、Tokenizer 与权重的契约](5_Transformer与预训练模型/lesson56_1_配置Tokenizer与权重的契约.md) | 理解配置、词表和权重必须成套加载 | ✅ 有课文 |
+| 第 56 课（二） | [离线从文本到 Encoder 输出](5_Transformer与预训练模型/lesson56_2_离线从文本到Encoder输出.md) | 只用本地 BGE 和 local\_files\_only 跑通文本到隐状态 | ✅ 有课文 |
+| 第 56 课（三） | [离线缓存、版本与模型卡](5_Transformer与预训练模型/lesson56_3_离线缓存版本与模型卡.md) | 记录快照、版本、模型卡与可复现加载边界 | ✅ 有课文 |
+| 第 57 课（一） | [数据审计与标签边界](5_Transformer与预训练模型/lesson57_1_数据审计与标签边界.md) | 只读审计外卖评论数据，明确标签语义和数据风险 | ✅ 有课文 |
+| 第 57 课（二） | [固定三分切分 Manifest](5_Transformer与预训练模型/lesson57_2_固定三分切分Manifest.md) | 生成可核验的 train/validation/test 成员清单 | ✅ 有课文 |
+| 第 57 课（三） | [Transformer 批处理与动态补齐](5_Transformer与预训练模型/lesson57_3_Transformer批处理与动态补齐.md) | 验证动态补齐，并建立冻结 BGE 的分类基线 | ✅ 有课文 |
+| 第 58 课（一） | [分类头与可训练参数](5_Transformer与预训练模型/lesson58_1_分类头与可训练参数.md) | 理解 logits、CrossEntropy 和一次端到端优化器更新 | ✅ 有课文 |
+| 第 58 课（二） | [训练、验证、早停与检查点](5_Transformer与预训练模型/lesson58_2_训练验证早停检查点.md) | 区分 train/eval，并保存可重放推理的最佳 checkpoint | ✅ 有课文 |
+| 第 58 课（三） | [CPU 微调可行性与最终测试](5_Transformer与预训练模型/lesson58_3_CPU微调可行性与最终测试.md) | 验证小样本 CPU 微调链路，并保留固定 test 集到方案定稿后 | ✅ 有课文 |
 | 第 59 课 | 微调（三） | 和 TF-IDF、bge 向量、第 45、46 课的神经网络、第 48 课的 LSTM 在同一份数据上比 | 编写中 |
 | 第 60 课 | 项目三：Transformer 文本分类（作品：Transformer 文本分类） | 实验报告与部署 | 编写中 |
 
