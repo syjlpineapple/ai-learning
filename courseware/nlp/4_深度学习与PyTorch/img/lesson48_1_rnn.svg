@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="300" viewBox="0 0 920 300" role="img" aria-labelledby="title desc">
+  <title id="title">RNN 按顺序读取三个字</title>
+  <desc id="desc">每一步把当前字向量和上一步状态送入同一个 RNN 单元，得到新的状态。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#52616b"/></marker>
+    <style>
+      .bg { fill:#f8fafc; stroke:#d9e2ec; stroke-width:2; }
+      .box { fill:#e8f0fe; stroke:#376bb3; stroke-width:2; }
+      .state { fill:#eaf8f1; stroke:#23835a; stroke-width:2; }
+      .arrow { stroke:#52616b; stroke-width:2.5; fill:none; marker-end:url(#arrow); }
+      text { font-family:"Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill:#203040; }
+      .small { font-size:16px; } .label { font-size:18px; font-weight:600; } .step { font-size:15px; fill:#52616b; }
+    </style>
+  </defs>
+  <rect class="bg" x="12" y="12" width="896" height="276" rx="18"/>
+  <text x="42" y="48" class="label">同一个 RNN 单元反复使用</text>
+  <text x="42" y="75" class="small">每一步：当前字向量 xₜ + 上一步状态 hₜ₋₁ → 新状态 hₜ</text>
+
+  <text x="135" y="118" text-anchor="middle" class="step">第 1 步</text>
+  <rect class="box" x="75" y="135" width="120" height="54" rx="10"/><text x="135" y="168" text-anchor="middle" class="label">字 1：好</text>
+  <rect class="box" x="75" y="211" width="120" height="42" rx="10"/><text x="135" y="238" text-anchor="middle" class="small">x₁</text>
+  <path class="arrow" d="M135 211 L135 190"/>
+
+  <rect class="box" x="280" y="150" width="130" height="74" rx="12"/><text x="345" y="181" text-anchor="middle" class="label">RNN 单元</text><text x="345" y="205" text-anchor="middle" class="small">同一套参数</text>
+  <path class="arrow" d="M195 162 L278 178"/>
+  <rect class="state" x="476" y="154" width="110" height="62" rx="12"/><text x="531" y="181" text-anchor="middle" class="label">h₁</text><text x="531" y="204" text-anchor="middle" class="small">读完「好」</text>
+  <path class="arrow" d="M410 187 L474 187"/>
+
+  <text x="695" y="118" text-anchor="middle" class="step">第 2 步</text>
+  <rect class="box" x="635" y="135" width="120" height="54" rx="10"/><text x="695" y="168" text-anchor="middle" class="label">字 2：吃</text>
+  <rect class="box" x="635" y="211" width="120" height="42" rx="10"/><text x="695" y="238" text-anchor="middle" class="small">x₂</text>
+  <path class="arrow" d="M695 211 L695 190"/>
+  <path class="arrow" d="M586 185 C610 115, 670 115, 690 133"/>
+  <text x="599" y="114" class="small">把 h₁ 带到下一步</text>
+  <rect class="state" x="785" y="154" width="90" height="62" rx="12"/><text x="830" y="181" text-anchor="middle" class="label">h₂</text><text x="830" y="204" text-anchor="middle" class="small">含顺序</text>
+  <path class="arrow" d="M755 162 L783 178"/>
+</svg>

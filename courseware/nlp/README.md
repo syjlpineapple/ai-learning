@@ -148,10 +148,10 @@ nlp/
 | 第 46 课（五） | [Embedding 分类模型](4_深度学习与PyTorch/lesson46_5_Embedding分类模型.md) | 完整训练，和 TF-IDF 模型比较；看模型学到了什么 | ✅ 有课文 |
 | 第 47 课（一） | [验证集与 Loss 曲线](4_深度学习与PyTorch/lesson47_1_验证集与Loss曲线.md) | train() / eval()、no\_grad()，在 Jupyter 里画 Loss 曲线 | ✅ 有课文 |
 | 第 47 课（二） | [防止过拟合](4_深度学习与PyTorch/lesson47_2_防止过拟合.md) | dropout、早停、保存验证集上最好的模型 | ✅ 有课文 |
-| 第 48 课（一） | RNN | 按顺序读一句话，手算一步 hidden state | 编写中 |
-| 第 48 课（二） | LSTM | 梯度消失、门的直觉、nn.LSTM 的输出形状，和 46-5 比 | 编写中 |
-| 第 48 课（三） | TextCNN | 选学 | 编写中 |
-| 第 48 课（四） | 为什么需要注意力 | 阶段小结：RNN 不能并行、记不住远处的字，引出第 49 课 | 编写中 |
+| 第 48 课（一） | [RNN](4_深度学习与PyTorch/lesson48_1_RNN.md) | 按顺序读一句话，手算一步 hidden state | ✅ 有课文 |
+| 第 48 课（二） | [LSTM](4_深度学习与PyTorch/lesson48_2_LSTM.md) | 梯度消失、门的直觉、nn.LSTM 的输出形状，和 46-5 比 | ✅ 有课文 |
+| 第 48 课（三） | [TextCNN](4_深度学习与PyTorch/lesson48_3_TextCNN.md) | 选学 | ✅ 有课文 |
+| 第 48 课（四） | [为什么需要注意力](4_深度学习与PyTorch/lesson48_4_为什么需要注意力.md) | 阶段小结：RNN 不能并行、记不住远处的字，引出第 49 课 | ✅ 有课文 |
 
 ### 阶段 5 · Transformer 与预训练模型（第 49-60 课）
 
