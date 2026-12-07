@@ -513,8 +513,10 @@ const nlp: Course = {
       range: '第 49-60 课',
       folder: '5_Transformer与预训练模型',
       lessons: [
-        { n: '49', title: '注意力的直觉', goal: '读一句话时，每个词该看哪里' },
-        { n: '50', title: 'Self-Attention', goal: 'Q、K、V 拆开讲，用小数字手算一次' },
+        { n: '49', title: '注意力的直觉', goal: '读一句话时，每个词该看哪里',
+          file: 'nlp/5_Transformer与预训练模型/lesson49_注意力的直觉.md' },
+        { n: '50', title: 'Self-Attention', goal: 'Q、K、V 拆开讲，用小数字手算一次',
+          file: 'nlp/5_Transformer与预训练模型/lesson50_SelfAttention.md' },
         { n: '51', title: '多头注意力与位置编码', goal: '同时从几个角度看；词的顺序怎么告诉模型' },
         { n: '52', title: 'Transformer 架构', goal: 'Encoder 与 Decoder' },
         { n: '53', title: 'Tokenizer', goal: '子词切分，和 46-2 按字切、bge 的切法对比' },
