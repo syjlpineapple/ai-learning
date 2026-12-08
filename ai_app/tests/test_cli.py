@@ -23,3 +23,27 @@ def test_cli_returns_error_code_for_pdf(tmp_path: Path, capsys: object) -> None:
     assert main([str(path)]) == 2
 
     assert "不支持读取 PDF" in capsys.readouterr().out  # type: ignore[attr-defined]
+
+
+def test_cli_indexes_and_queries_fake_vectors(tmp_path: Path, capsys: object) -> None:
+    path = tmp_path / "handbook.md"
+    path.write_text("# 手册\n\nPython 测试要使用 pytest。", encoding="utf-8")
+    store = tmp_path / "index"
+
+    assert main(["index", str(path), "--store", str(store), "--mode", "markdown"]) == 0
+    index_output = capsys.readouterr().out  # type: ignore[attr-defined]
+    assert "写入文本块：1" in index_output
+
+    assert main(["query", "Python 测试", "--store", str(store), "--top-k", "1"]) == 0
+    query_output = capsys.readouterr().out  # type: ignore[attr-defined]
+    assert "命中数：1" in query_output
+    assert "pytest" in query_output
+
+
+def test_cli_requires_local_bge_model(tmp_path: Path, capsys: object) -> None:
+    path = tmp_path / "sample.txt"
+    path.write_text("示例", encoding="utf-8")
+
+    assert main(["index", str(path), "--embedder", "bge"]) == 2
+
+    assert "必须提供 --model" in capsys.readouterr().out  # type: ignore[attr-defined]
