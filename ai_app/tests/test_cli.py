@@ -47,3 +47,27 @@ def test_cli_requires_local_bge_model(tmp_path: Path, capsys: object) -> None:
     assert main(["index", str(path), "--embedder", "bge"]) == 2
 
     assert "必须提供 --model" in capsys.readouterr().out  # type: ignore[attr-defined]
+
+
+def test_cli_asks_with_fake_client_and_prints_real_citation(tmp_path: Path, capsys: object) -> None:
+    path = tmp_path / "handbook.md"
+    path.write_text("# 手册\n\npytest 用于 Python 测试。", encoding="utf-8")
+    store = tmp_path / "index"
+    assert main(["index", str(path), "--store", str(store), "--mode", "markdown"]) == 0
+    capsys.readouterr()
+
+    assert main(["ask", "Python 测试", "--store", str(store), "--top-k", "1"]) == 0
+
+    output = capsys.readouterr().out  # type: ignore[attr-defined]
+    assert "状态：answered" in output
+    assert "FakeChatClient 的确定性演示回答" in output
+    assert "来源：" in output
+    assert "handbook.md" in output
+
+
+def test_cli_ask_refuses_empty_index_without_citation(tmp_path: Path, capsys: object) -> None:
+    assert main(["ask", "没有资料", "--store", str(tmp_path / "empty")]) == 0
+
+    output = capsys.readouterr().out  # type: ignore[attr-defined]
+    assert "状态：insufficient_context" in output
+    assert "引用数：0" in output

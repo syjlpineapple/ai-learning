@@ -9,6 +9,7 @@ from typing import Sequence
 
 from ai_app.embeddings import BGEEmbedder, Embedder, EmbeddingError, FakeEmbedder
 from ai_app.errors import DocumentReadError
+from ai_app.rag import Answer, FakeChatClient, RAG
 from ai_app.reader import read_document
 from ai_app.splitter import split_fixed, split_markdown
 from ai_app.vector_store import ChromaVectorStore, NumpyVectorStore, VectorStore, VectorStoreError
@@ -48,6 +49,19 @@ def build_command_parser() -> argparse.ArgumentParser:
         help="只允许检索该文档 ID；可重复传入，筛选发生在向量打分前。",
     )
     _add_backend_options(query)
+
+    ask = subcommands.add_parser("ask", help="检索本地资料后用确定性 FakeChatClient 演示回答")
+    ask.add_argument("text", help="问题文本")
+    ask.add_argument("--top-k", type=int, default=3, help="最多使用几条检索结果，默认 3")
+    ask.add_argument("--min-score", type=float, default=0.0, help="低于该相似度分数时拒答，默认 0")
+    ask.add_argument("--max-context-chars", type=int, default=4000, help="上下文完整文本块的总字符上限，默认 4000")
+    ask.add_argument(
+        "--allow-document-id",
+        action="append",
+        dest="allowed_document_ids",
+        help="只允许检索该文档 ID；可重复传入，筛选发生在向量打分前。",
+    )
+    _add_backend_options(ask)
     return parser
 
 
@@ -107,6 +121,31 @@ def _index(args: argparse.Namespace) -> int:
     return 0
 
 
+def _ask(args: argparse.Namespace) -> int:
+    embedder = _make_embedder(args.embedder, args.model)
+    store = _make_store(args.backend, args.store, args.collection)
+    answer = RAG(
+        embedder,
+        store,
+        FakeChatClient(),
+        min_score=args.min_score,
+        max_context_chars=args.max_context_chars,
+    ).ask(args.text, top_k=args.top_k, allowed_document_ids=args.allowed_document_ids)
+    _print_answer(args.text, answer)
+    return 0
+
+
+def _print_answer(question: str, answer: Answer) -> None:
+    print(f"问题：{question}")
+    print(f"状态：{answer.status.value}")
+    print(f"回答：{answer.content}")
+    print(f"引用数：{len(answer.citations)}")
+    for index, citation in enumerate(answer.citations, start=1):
+        title_path = " > ".join(citation.title_path)
+        print(f"[{index}] 分数：{citation.score:.4f} | 文档 ID：{citation.document_id}")
+        print(f"    来源：{citation.source} | 标题：{title_path} | 范围：{citation.start_offset}:{citation.end_offset}")
+
+
 def _query(args: argparse.Namespace) -> int:
     embedder = _make_embedder(args.embedder, args.model)
     store = _make_store(args.backend, args.store, args.collection)
@@ -126,15 +165,17 @@ def _query(args: argparse.Namespace) -> int:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """执行旧版检查、index 或 query，返回 shell 可用的退出码。"""
+    """执行旧版检查、index、query 或 ask，返回 shell 可用的退出码。"""
     values = list(sys.argv[1:] if argv is None else argv)
     try:
         # 旧命令 ai-app PATH --mode ... 仍可使用，不强制用户迁移到子命令。
-        if values and values[0] not in {"index", "query"}:
+        if values and values[0] not in {"index", "query", "ask"}:
             return _inspect(build_parser().parse_args(values))
         args = build_command_parser().parse_args(values)
         if args.command == "index":
             return _index(args)
+        if args.command == "ask":
+            return _ask(args)
         return _query(args)
     except (DocumentReadError, EmbeddingError, VectorStoreError, ValueError) as error:
         print(f"错误：{error}")
