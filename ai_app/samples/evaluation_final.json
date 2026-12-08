@@ -1,0 +1,8 @@
+{
+  "split": "final",
+  "frozen": true,
+  "cases": [
+    {"id": "final-boundary", "query": "自动化测试的边界条件有哪些", "principal": "learner", "expected_sources": ["testing.md"]},
+    {"id": "final-access", "query": "主体权限在哪个阶段过滤", "principal": "learner", "expected_sources": ["retrieval.md"]}
+  ]
+}

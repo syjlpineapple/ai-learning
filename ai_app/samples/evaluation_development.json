@@ -1,0 +1,7 @@
+{
+  "split": "development",
+  "cases": [
+    {"id": "dev-testing", "query": "pytest 如何测试空列表", "principal": "tester", "expected_sources": ["testing.md"]},
+    {"id": "dev-rrf", "query": "RRF 如何融合关键词与向量候选", "principal": "retrieval-reader", "expected_sources": ["retrieval.md"]}
+  ]
+}

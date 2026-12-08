@@ -83,3 +83,31 @@ def test_rag_keeps_equal_threshold_result_and_honors_context_limit() -> None:
     assert answer.status is AnswerStatus.ANSWERED
     assert [citation.chunk_id for citation in answer.citations] == [result.chunk.id]
     assert len(client.prompts) == 1
+
+
+class OrderedRetriever:
+    def __init__(self, results: list[SearchResult]) -> None:
+        self.results = results
+
+    def search(
+        self,
+        query_text: str,
+        query_vector: np.ndarray,
+        *,
+        top_k: int,
+        allowed_document_ids: object = None,
+    ) -> list[SearchResult]:
+        del query_text, query_vector, allowed_document_ids
+        return self.results[:top_k]
+
+
+def test_rag_keeps_reranker_order_for_prompt_and_citations() -> None:
+    first, second = _results()
+    # 模拟规则重排：较低 RRF 分数的块被排在第一位。
+    reranked = [SearchResult(second.chunk, 0.1), SearchResult(first.chunk, 0.9)]
+    client = FakeChatClient()
+
+    answer = RAG(StubEmbedder(), OrderedRetriever(reranked), client).ask("如何测试？", top_k=2)
+
+    assert [citation.chunk_id for citation in answer.citations] == [second.chunk.id, first.chunk.id]
+    assert client.prompts[0].find(second.chunk.content) < client.prompts[0].find(first.chunk.content)

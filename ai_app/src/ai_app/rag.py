@@ -7,6 +7,7 @@ from enum import Enum
 from typing import Collection, Protocol, Sequence, runtime_checkable
 
 from ai_app.embeddings import Embedder
+from ai_app.retrieval import Retriever
 from ai_app.vector_store import SearchResult, VectorStore
 
 
@@ -78,7 +79,7 @@ class RAG:
     """把检索结果安全地交给聊天客户端的编排器。"""
 
     embedder: Embedder
-    store: VectorStore
+    store: VectorStore | Retriever
     chat_client: ChatClient
     min_score: float = 0.0
     max_context_chars: int = 4_000
@@ -105,13 +106,25 @@ class RAG:
                 content="资料范围为空，无法根据已检索资料回答。",
             )
 
-        results = self.store.query(
-            self.embedder.embed_query(question),
-            top_k=top_k,
-            allowed_document_ids=allowed_document_ids,
+        query_vector = self.embedder.embed_query(question)
+        if isinstance(self.store, Retriever):
+            results = self.store.search(
+                question,
+                query_vector,
+                top_k=top_k,
+                allowed_document_ids=allowed_document_ids,
+            )
+        else:
+            results = self.store.query(
+                query_vector,
+                top_k=top_k,
+                allowed_document_ids=allowed_document_ids,
+            )
+        # Retriever 已负责稳定融合与重排，不能按 RRF 分数再次排序而抹掉 reranker 顺序。
+        # 直接向量库仍显式稳定排序，兼容不同后端与旧的最小 VectorStore 实现。
+        stable_results = list(results) if isinstance(self.store, Retriever) else sorted(
+            results, key=lambda result: (-result.score, result.chunk.id)
         )
-        # 显式重排，避免不同后端或自定义 VectorStore 的返回顺序影响提示词与引用。
-        stable_results = sorted(results, key=lambda result: (-result.score, result.chunk.id))
         accepted = [result for result in stable_results if result.score >= self.min_score]
         if not accepted:
             return Answer(

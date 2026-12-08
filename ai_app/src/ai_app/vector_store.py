@@ -43,6 +43,9 @@ class VectorStore(Protocol):
     def delete(self, document_ids: Collection[str]) -> None:
         """删除属于指定文档的全部块。"""
 
+    def all_chunks(self) -> list[Chunk]:
+        """返回当前索引的全部块，用于重建附属词法索引。"""
+
 
 def _validate_vectors(chunks: Sequence[Chunk], vectors: np.ndarray) -> np.ndarray:
     matrix = np.asarray(vectors, dtype=np.float32)
@@ -171,6 +174,10 @@ class NumpyVectorStore:
         scored = [SearchResult(self._chunks[index], float(np.dot(query, self._vectors[index]))) for index in candidates]
         return sorted(scored, key=lambda result: (-result.score, result.chunk.id))[:top_k]
 
+    def all_chunks(self) -> list[Chunk]:
+        """返回当前块的副本，供附属词法索引重建使用。"""
+        return list(self._chunks)
+
     def delete(self, document_ids: Collection[str]) -> None:
         targets = set(document_ids)
         if not targets or not self._chunks:
@@ -274,6 +281,16 @@ class ChromaVectorStore:
             for chunk_id, content, metadata, distance in zip(ids, documents, metadatas, distances, strict=True)
         ]
         return sorted(results, key=lambda result: (-result.score, result.chunk.id))
+
+    def all_chunks(self) -> list[Chunk]:
+        """读取全部块，供附属词法索引重建使用。"""
+        response = self._collection.get(include=["documents", "metadatas"])
+        return [
+            _chunk_from_chroma(chunk_id, content, metadata)
+            for chunk_id, content, metadata in zip(
+                response["ids"], response["documents"], response["metadatas"], strict=True
+            )
+        ]
 
     def delete(self, document_ids: Collection[str]) -> None:
         targets = sorted(set(document_ids))

@@ -3,6 +3,8 @@ from __future__ import annotations
 from pathlib import Path
 
 from ai_app.cli import main
+from ai_app.manifest import IndexManifest
+from ai_app.vector_store import NumpyVectorStore
 
 
 def test_cli_reports_document_and_chunks(tmp_path: Path, capsys: object) -> None:
@@ -71,3 +73,41 @@ def test_cli_ask_refuses_empty_index_without_citation(tmp_path: Path, capsys: ob
     output = capsys.readouterr().out  # type: ignore[attr-defined]
     assert "状态：insufficient_context" in output
     assert "引用数：0" in output
+
+
+def test_project_cli_build_update_permissions_and_evaluation(tmp_path: Path, capsys: object) -> None:
+    corpus = tmp_path / "corpus"
+    corpus.mkdir()
+    public = corpus / "public.md"
+    private = corpus / "private.md"
+    public.write_text("# 公开\n\npytest 用于测试。", encoding="utf-8")
+    private.write_text("# 私有\n\n机密词条只给管理员。", encoding="utf-8")
+    policy = tmp_path / "policy.json"
+    policy.write_text('{"principals": {"reader": ["public.md"], "nobody": []}}', encoding="utf-8")
+    cases = tmp_path / "final.json"
+    cases.write_text(
+        '{"split":"final","frozen":true,"cases":[{"id":"one","query":"pytest","principal":"reader","expected_sources":["public.md"]}]}',
+        encoding="utf-8",
+    )
+    store = tmp_path / "project"
+
+    assert main(["build", str(corpus), "--store", str(store)]) == 0
+    assert "写入 2" in capsys.readouterr().out  # type: ignore[attr-defined]
+    old_public_document_id = IndexManifest.load(store).sources["public.md"].document_id  # type: ignore[union-attr]
+    assert main(["search", "机密词条", "--store", str(store), "--principal", "reader", "--policy", str(policy)]) == 0
+    search_output = capsys.readouterr().out  # type: ignore[attr-defined]
+    assert "private.md" not in search_output
+    assert main(["ask", "机密词条", "--store", str(store), "--principal", "nobody", "--policy", str(policy)]) == 0
+    assert "状态：insufficient_context" in capsys.readouterr().out  # type: ignore[attr-defined]
+    assert main(["evaluate", "--cases", str(cases), "--store", str(store), "--policy", str(policy)]) == 0
+    assert '"split": "final"' in capsys.readouterr().out  # type: ignore[attr-defined]
+
+    public.write_text("# 公开\n\npytest 用于 Python 自动化测试。", encoding="utf-8")
+    assert main(["update", str(corpus), "--store", str(store)]) == 0
+    assert "写入 1，跳过 1，删除 0" in capsys.readouterr().out  # type: ignore[attr-defined]
+    new_manifest = IndexManifest.load(store)
+    assert new_manifest is not None
+    assert new_manifest.sources["public.md"].document_id != old_public_document_id
+    assert old_public_document_id not in {chunk.document_id for chunk in NumpyVectorStore(store).all_chunks()}
+    assert main(["update", str(corpus), "--store", str(store)]) == 0
+    assert "写入 0，跳过 2，删除 0" in capsys.readouterr().out  # type: ignore[attr-defined]

@@ -1,0 +1,8 @@
+{
+  "principals": {
+    "learner": ["testing.md", "retrieval.md"],
+    "tester": ["testing.md"],
+    "retrieval-reader": ["retrieval.md"],
+    "no-access": []
+  }
+}
