@@ -29,7 +29,7 @@ params = list(hidden.parameters()) + list(output.parameters())
 
 `torch.relu` 是一个函数。PyTorch 还把 ReLU 做成了一个「层」，叫 **`nn.ReLU`**。
 
-新建 `nlp/course45/course45_2.ipynb`：
+在 `nlp/course45/course45_2.ipynb` 中运行：
 
 ```python
 import torch
@@ -273,11 +273,14 @@ for step in range(201):                        # step 从 0 到 200
 | `output(torch.relu(hidden(X)))` | `model(X)` |
 | `list(hidden.parameters()) + list(output.parameters())` | `model.parameters()` |
 
-**网络搭好以后，训练循环里只有 `model(X)` 和 `model.parameters()`，网络长什么样都不影响这五行。**
+`model(X)` 算出预测，`model.parameters()` 把权重和偏置交给优化器。下一页会在这条打分流程上加一条规则，同时用到最终分数和原始输入。 [nn.Module](./lesson45_3_nnModule.md)
 
 ## 6. 搭一个大一点的网络
 
-改两个数字，就能搭出更大的网络：
+<details>
+<summary>选做：检查放大后的输入输出形状</summary>
+
+把输入数、隐藏层大小和输出数调大，就能搭出更大的网络：
 
 ```python
 big = nn.Sequential(
@@ -313,9 +316,11 @@ torch.Size([5, 2])
 
 $192064+130=192194$。
 
-输入 5 条数据，每条 3000 个数，输出 5 行、每行 2 个数。本课最后一页[第一个神经网络分类器](./lesson45_5_第一个神经网络分类器.md)就会训练一个这样的网络：每条评论用 3000 个词的 TF-IDF 表示，输出差评、好评 2 个分数。
+输入 5 条数据，每条 3000 个数，输出 5 行、每行 2 个数。这里用随机数据检查形状。
 
 注意相邻两层的数字要接得上：第一层输出 64 个数，第二层就要接收 64 个数。
+
+</details>
 
 ## 7. 小测
 
@@ -367,7 +372,7 @@ model = nn.Sequential(
 
 在 `nlp/course45/course45_2.ipynb` 里：
 
-1. 跑通第 2～5 节的代码，确认 Loss 和上一页一样
+1. 在同一个 Notebook 里依次运行第 1～5 节，确认 Loss 和上一页一样
 2. 搭出小测第 2 题的网络，用 `torch.randn(10, 5)` 当输入，验证第 3、4 题的答案
 3. 搭出小测第 5 题的网络，送入 `torch.randn(10, 5)`，看报什么错，读懂报错里的两组数字
 

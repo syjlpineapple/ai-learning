@@ -31,6 +31,11 @@ function row(course: Course, l: Lesson): string {
 
 function render(course: Course): string {
   const unit = course.id === 'ai' ? '天' : '课'
+  const folders = new Map<string, string[]>()
+  for (const stage of course.stages) {
+    const label = `阶段 ${stage.id}（${stage.range}）`
+    folders.set(stage.folder, [...(folders.get(stage.folder) ?? []), label])
+  }
   const lines: string[] = [
     `# ${course.title}`,
     '',
@@ -40,10 +45,12 @@ function render(course: Course): string {
     '',
     '## 怎么学',
     '',
-    `- **一${unit}一个文件**，放在对应阶段的文件夹里，文件名前面是编号，按文件名排序就是学习顺序。`,
+    course.id === 'nlp'
+      ? '- **按课表顺序学习**。一课可以分成多页，用课号查找笔记和作业。'
+      : '- **一天一个文件**，放在对应阶段的文件夹里，文件名前面是编号，按文件名排序就是学习顺序。',
     '- **只看源文件也能学**：在 Kiro / VS Code 里打开一个 `.md`，按 `Ctrl+Shift+V` 看排版后的预览，公式、表格、折叠的小测答案都能正常显示，指向代码的链接点了直接打开文件。',
     `- **每${unit}的顺序**：讲概念 → 演示（代码和真实输出）→ 今天的作业 → 小测。`,
-    `- **作业写在** ${course.homework}。写完把运行输出发给我（或者说一声「${course.id === 'ai' ? 'Day 23' : '第 34 课'} 做完了」），讲评会追加到那一${unit}的文件末尾。`,
+    `- **作业位置**　${course.homework}。写完把运行输出发给我（或者说一声「${course.id === 'ai' ? 'Day 23' : '第 34 课'} 做完了」），讲评会追加到那一${unit}的文件末尾。`,
     '- 想要进度条、打勾和全文搜索，就打开网站：在 `courseware/` 下运行 `npm run docs:dev`。',
     '',
     '## 文件夹',
@@ -51,9 +58,9 @@ function render(course: Course): string {
     '```',
     `${course.dir}/`,
     `├── ${pad('README.md', 30)}这份课表`,
-    ...course.stages.map((s, i) => {
-      const last = i === course.stages.length - 1 && course.id !== 'ai'
-      return `${last ? '└──' : '├──'} ${pad(s.folder + '/', 30)}阶段 ${s.id}（${s.range}）`
+    ...Array.from(folders, ([folder, stages], i) => {
+      const last = i === folders.size - 1 && course.id !== 'ai'
+      return `${last ? '└──' : '├──'} ${pad(folder + '/', 30)}${stages.join('、')}`
     }),
     ...(course.id === 'ai' ? [`└── ${pad('code/', 30)}配套代码和测试（加练题用）`] : []),
     '```',

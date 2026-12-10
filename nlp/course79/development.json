@@ -1,0 +1,22 @@
+{
+  "split": "development",
+  "passages": [
+    {"source": "draft-retry", "title": "Draft submission retry", "text": "A draft submission may be retried once after a network timeout. Reuse the same request ID for the retry.", "public": true},
+    {"source": "payment-status", "title": "Payment status after a timeout", "text": "When a payment times out, check the transaction status. Never retry a payment while the status is unknown.", "public": true},
+    {"source": "payment-declined", "title": "Declined payments", "text": "A confirmed declined payment may be attempted again with a new request ID. This rule applies after the status is confirmed.", "public": true},
+    {"source": "support-hours", "title": "Support desk opening hours", "text": "The support desk is open Monday through Friday, 09:00 to 17:00 UTC. The desk is closed on weekends.", "public": true},
+    {"source": "support-response", "title": "Urgent support tickets", "text": "An on-call engineer acknowledges an urgent ticket within 30 minutes. A standard ticket is acknowledged within one business day.", "public": true},
+    {"source": "export-expiry", "title": "CSV export download link expiry", "text": "A CSV export download link expires after 24 hours. Request a new export if the link has expired.", "public": true},
+    {"source": "export-retention", "title": "Audit event retention", "text": "Export audit events are retained for 90 days. The audit log does not store the contents of a CSV export.", "public": true},
+    {"source": "report-access", "title": "Report access", "text": "Administrators can download support reports. A viewer can read the dashboard but cannot download a support report.", "public": true},
+    {"source": "staff-only", "title": "Weekly ticket limit", "text": "SYNTHETIC STAFF FIXTURE. This unrelated document tests access filtering and must not enter the public candidate list.", "public": false}
+  ],
+  "cases": [
+    {"id": "payment", "question": "What should I do when a payment times out?", "evidence": ["payment-status"]},
+    {"id": "support", "question": "When is the support desk open and how soon are urgent tickets acknowledged?", "evidence": ["support-hours", "support-response"]},
+    {"id": "export", "question": "When does a CSV export link expire and how long are export audit events retained?", "evidence": ["export-expiry", "export-retention"]},
+    {"id": "access", "question": "Can a viewer download a support report?", "evidence": ["report-access"]},
+    {"id": "retry", "question": "How many times may I retry a draft submission after a network timeout, and which request ID should I use?", "evidence": ["draft-retry"]},
+    {"id": "unknown", "question": "What is the weekly ticket limit?", "evidence": []}
+  ]
+}

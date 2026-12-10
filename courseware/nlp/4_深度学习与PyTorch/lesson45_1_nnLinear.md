@@ -7,26 +7,7 @@ uses: [nn.Linear, "weight 形状 (out, in)", nn.Parameter, "parameters()"]
 
 # 第 45 课（一）：nn.Linear
 
-第 44 课（[optimizer 与训练循环](./lesson44_4_optimizer与训练循环.md)那一页），网络的每个参数都是自己写的：
-
-```python
-# 隐藏层的权重：2 个神经元，一行一个；每行 2 个数，是对「好吃」「太慢」的权重
-W1 = torch.tensor([[2.0, -3.0], [1.0, 1.0]], requires_grad=True)
-# 隐藏层的偏置：每个神经元 1 个
-b1 = torch.tensor([0.5, 0.0], requires_grad=True)
-# 输出层的权重：1 个神经元，对隐藏层两个输出的权重
-W2 = torch.tensor([[1.0, -1.0]], requires_grad=True)
-# 输出层的偏置
-b2 = torch.tensor([0.5], requires_grad=True)
-```
-
-这是第 43 课一直用的小网络：输入 2 个数，隐藏层 2 个神经元，再接 1 个神经元的输出层。第 4 节会把它完整写一遍。
-
-网络小的时候还行。可如果隐藏层有 64 个神经元，每条输入有 3000 个数（比如把评论变成 3000 个词的 TF-IDF，本课最后一页就会这样做），`W1` 就有 $64\times3000=192000$ 个数，不可能手写。
-
-PyTorch 把「一层神经元」做成了现成的工具。这一课学怎么用这些现成的工具搭网络。
-
-先学最常用的一个：**`nn.Linear`**。
+第 44 课训练评论打分网络时，我们自己创建权重 `W` 和偏置 `b`，用 `X @ W.T + b` 算一层的输出。PyTorch 的 `nn.Linear` 会准备好参数并完成这项计算。这一页先替换一个线性层，核对计算结果，再用两个这样的层搭回熟悉的小网络。 [第 44 课的训练循环](./lesson44_4_optimizer与训练循环.md)
 
 ## 1. nn.Linear 是什么？
 
@@ -40,7 +21,7 @@ $$
 
 `nn.Linear` 就是 PyTorch 做好的线性层：**它自己准备好权重 $W$ 和偏置 $b$，你只管把数据送进去。**
 
-新建 `nlp/course45/course45_1.ipynb`：
+在 `nlp/course45/course45_1.ipynb` 中运行：
 
 ```python
 import torch

@@ -9,6 +9,8 @@ uses: [DataLoader, collate_fn, 动态补齐, attention_mask, 冻结表示, Logis
 
 同一批文本长度不同，不能直接堆成矩阵。本页在 `DataLoader` 的 `collate_fn` 中调用 BGE tokenizer，让每一批只补到本批最长；随后实际跑一个“冻结 BGE 表示 + 轻量分类器”的验证集基线。
 
+开始拟合基线前，先完成第 57 课（二）的开发集重叠检查。用同一份已核对的 CSV 与 manifest，复现历史结果时记录其中发现的跨集冲突。[训练前切分检查](lesson57_2_固定三分切分Manifest.md#在训练前检查开发集重叠)
+
 > 理论参考：[PyTorch `DataLoader` 文档](https://docs.pytorch.org/docs/stable/data.html#torch.utils.data.DataLoader)、[Hugging Face 序列分类指南](https://huggingface.co/docs/transformers/tasks/sequence_classification)。内容为中文改写。
 
 ## 一、理论概念：动态补齐节约的是无效位置
