@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "config": {
+    "backend": "numpy",
+    "collection": "rag_chunks",
+    "embedder": "fake",
+    "model": "",
+    "dimension": 64,
+    "mode": "markdown",
+    "chunk_size": 320,
+    "overlap": 40,
+    "lexical_version": 1
+  },
+  "sources": {
+    "retrieval.md": {
+      "content_hash": "009ae9c3290c5da45849c210c331324ae8229644675f0943b00e1ea135111175",
+      "document_id": "4389afd3a9e4c6bfb414170bd9b02b3fedb748341521a066afd8a34d63fd3c82",
+      "chunk_ids": [
+        "c33bc0b05d3e5ddb1377737980c131b364491e3f298ab69d07d7b0cddb016395",
+        "a15bcf3de0e00e55d1721b66258c8feada960d28e54d4dd81a38052dbba36d47"
+      ]
+    },
+    "testing.md": {
+      "content_hash": "f1b8b5ac33677351ee3daae2a7efffc9b2e86a4341775d973b0307f0675f739d",
+      "document_id": "fbcd6ed903218f2fa1f3e44875a023509d2f65e59c302d065add6c881738b6a7",
+      "chunk_ids": [
+        "26a460e20aded9b5bd4887ce32bfb8078cfae7c34fc1d50188923b5a85fa77ee",
+        "b1baceeb37ca8bf9d55ea660585baaa048faf138b4cfe7889b9c31d1713bae4f"
+      ]
+    }
+  }
+}

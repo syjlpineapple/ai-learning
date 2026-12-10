@@ -144,7 +144,7 @@ def load_settings(env_file: Path = PROJECT_ROOT / ".env") -> Settings:
 
 只有一个新东西：**`SecretStr`**。它装着密钥，但打印时只显示星号。加练第 10 题你见过，密钥最容易从 `print` 和日志里漏出去。用了 `SecretStr`，想漏也漏不出去；真要用的时候写 `settings.deepseek_api_key.get_secret_value()`，一眼就能看出「这里在取密钥」。
 
-再新建 `src/ai_app/__main__.py`，让它可以被运行：
+新建空项目时把下面的配置检查放进 `src/ai_app/__main__.py`。如果在已有知识库 CLI 的本仓库里做作业，把同一段代码放进 `src/ai_app/check_config.py`，并在下面的运行命令中用 `python -m ai_app.check_config` 调用。
 
 ```python
 """python -m ai_app：先确认配置读得到。"""

@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "chunks": [
+    {
+      "id": "c33bc0b05d3e5ddb1377737980c131b364491e3f298ab69d07d7b0cddb016395",
+      "document_id": "4389afd3a9e4c6bfb414170bd9b02b3fedb748341521a066afd8a34d63fd3c82",
+      "source": "retrieval.md",
+      "title": "检索设计笔记",
+      "title_path": [
+        "检索设计笔记"
+      ],
+      "metadata": {
+        "suffix": ".md",
+        "encoding": "utf-8"
+      },
+      "content": "混合检索分别取得词法候选和向量候选。Reciprocal Rank Fusion 按各自排名融合候选，避免直接相加不同量纲的分数。",
+      "content_hash": "c2f7e7b5791f8ea008c258fec7a67d95b793158333d8ac023c9dcfdfa76d7197",
+      "start_offset": 10,
+      "end_offset": 75
+    },
+    {
+      "id": "a15bcf3de0e00e55d1721b66258c8feada960d28e54d4dd81a38052dbba36d47",
+      "document_id": "4389afd3a9e4c6bfb414170bd9b02b3fedb748341521a066afd8a34d63fd3c82",
+      "source": "retrieval.md",
+      "title": "检索设计笔记",
+      "title_path": [
+        "检索设计笔记",
+        "权限边界"
+      ],
+      "metadata": {
+        "suffix": ".md",
+        "encoding": "utf-8"
+      },
+      "content": "主体策略先从 source 白名单推导当前 document_id。未授权的文档不能进入稠密检索、词法检索、重排序、提示词或引用。",
+      "content_hash": "0e06ce944afaeca6e6902ec997b7fe89b393880a0856c4c612e04d685e15c76c",
+      "start_offset": 86,
+      "end_offset": 151
+    },
+    {
+      "id": "26a460e20aded9b5bd4887ce32bfb8078cfae7c34fc1d50188923b5a85fa77ee",
+      "document_id": "fbcd6ed903218f2fa1f3e44875a023509d2f65e59c302d065add6c881738b6a7",
+      "source": "testing.md",
+      "title": "Python 测试手册",
+      "title_path": [
+        "Python 测试手册"
+      ],
+      "metadata": {
+        "suffix": ".md",
+        "encoding": "utf-8"
+      },
+      "content": "pytest 用于编写和运行 Python 自动化测试。测试函数通常以 test_ 开头，断言失败会显示实际值和期望值。",
+      "content_hash": "5aadab1ac14256a1b4e9923ae550164902c33609fe3336451f80891ab4f8e49c",
+      "start_offset": 15,
+      "end_offset": 75
+    },
+    {
+      "id": "b1baceeb37ca8bf9d55ea660585baaa048faf138b4cfe7889b9c31d1713bae4f",
+      "document_id": "fbcd6ed903218f2fa1f3e44875a023509d2f65e59c302d065add6c881738b6a7",
+      "source": "testing.md",
+      "title": "Python 测试手册",
+      "title_path": [
+        "Python 测试手册",
+        "边界条件"
+      ],
+      "metadata": {
+        "suffix": ".md",
+        "encoding": "utf-8"
+      },
+      "content": "空列表、空字符串和异常分支都应有独立测试。可重复的测试不依赖网络或当前时间。",
+      "content_hash": "1274d19f2b1414e0e5c45364cb2992eda465bbe697b130b3425b709d42b2f113",
+      "start_offset": 86,
+      "end_offset": 124
+    }
+  ]
+}

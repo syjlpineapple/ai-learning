@@ -1,0 +1,31 @@
+{
+  "environment": {
+    "faiss_version": "1.16.0",
+    "seed": 20260320,
+    "dimension": 64,
+    "vector_count": 10000,
+    "query_count": 200,
+    "top_k": 10
+  },
+  "results": [
+    {
+      "index": "IndexFlatIP",
+      "build_seconds": 0.003,
+      "query_ms_per_query": 0.1172,
+      "recall_at_10_vs_flat": 1.0
+    },
+    {
+      "index": "IndexIVFFlat(nlist=100,nprobe=10)",
+      "build_seconds": 0.0057,
+      "query_ms_per_query": 0.0091,
+      "recall_at_10_vs_flat": 0.4495
+    },
+    {
+      "index": "IndexHNSWFlat(M=32,efSearch=32)",
+      "build_seconds": 0.3138,
+      "query_ms_per_query": 0.0271,
+      "recall_at_10_vs_flat": 0.8075
+    }
+  ],
+  "scope": "随机归一化向量上的单机教学基准，不代表 ai_app、真实语义语料或生产延迟。"
+}
